@@ -47,7 +47,7 @@ export const GameHud = observer(() => {
         <aside className="game-hud" aria-label="Combat status">
             <div className="game-hud__timer">
                 <section className="hud-panel hud-panel--mission" aria-label="Mission timer">
-                    <span className="hud-label">Hold position</span>
+                    {/* timer ui */}
                     <strong className="hud-time">{formatTime(hud.elapsed)}</strong>
                 </section>
             </div>
@@ -72,10 +72,6 @@ export const GameHud = observer(() => {
                 >
                     <span className="hud-label">Destroyed</span>
                     <strong>{hud.kills}</strong>
-                </section>
-                <section className="hud-panel hud-panel--compact" aria-label="Fire mode">
-                    <span className="hud-label">Fire mode</span>
-                    <strong>{hud.fireMode}</strong>
                 </section>
             </div>
 
@@ -116,7 +112,22 @@ export const GameHud = observer(() => {
                 className={`hud-ammo${hud.reloading ? " hud-ammo--reloading" : ""}`}
                 aria-label="Ammunition"
             >
-                <span className="hud-label">Ammunition</span>
+                <div className="hud-ammo__header">
+                    <span className="hud-label">Ammunition</span>
+                    <div
+                        className="hud-fire-mode"
+                        role="img"
+                        aria-label={
+                            hud.fireMode === "AUTO"
+                                ? "Automatic fire mode"
+                                : "Semi-automatic fire mode"
+                        }
+                    >
+                        {Array.from({ length: hud.fireMode === "AUTO" ? 5 : 1 }, (_, index) => (
+                            <span key={index} className="hud-fire-mode__round" aria-hidden="true" />
+                        ))}
+                    </div>
+                </div>
                 <div className="hud-ammo__count">
                     <strong>{String(hud.ammo).padStart(2, "0")}</strong>
                     <span>/ {hud.reserve}</span>
