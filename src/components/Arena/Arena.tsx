@@ -6,6 +6,13 @@ import {
     CARDINAL_PANELS,
     type PositionPanelConfig,
 } from "./arenaLayout";
+import {
+    ARENA_GROUND_RADIUS,
+    BUNKER_FLOOR_Y,
+    BUNKER_OPENING_RADIUS,
+    BUNKER_RIM_OUTER_RADIUS,
+    createGroundGridSegments,
+} from "./arenaTerrain";
 
 const GUIDE_RINGS = [MISSION.safetyRadius, 50, 90];
 
@@ -15,6 +22,37 @@ const GuideRing = ({ radius, color }: { radius: number; color: string }) => (
         <meshBasicMaterial color={color} transparent opacity={0.72} />
     </mesh>
 );
+
+const GroundGrid = () => {
+    const geometry = useMemo(() => {
+        const positions: number[] = [];
+        const colors: number[] = [];
+        const majorColor = new THREE.Color("#5e91a2");
+        const minorColor = new THREE.Color("#315b64");
+
+        createGroundGridSegments().forEach(({ start, end, major }) => {
+            const color = major ? majorColor : minorColor;
+            positions.push(start[0], 0.025, start[1], end[0], 0.025, end[1]);
+            colors.push(color.r, color.g, color.b, color.r, color.g, color.b);
+        });
+
+        const gridGeometry = new THREE.BufferGeometry();
+        gridGeometry.setAttribute(
+            "position",
+            new THREE.Float32BufferAttribute(positions, 3),
+        );
+        gridGeometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+        return gridGeometry;
+    }, []);
+
+    useEffect(() => () => geometry.dispose(), [geometry]);
+
+    return (
+        <lineSegments geometry={geometry}>
+            <lineBasicMaterial vertexColors toneMapped={false} />
+        </lineSegments>
+    );
+};
 
 const PositionPanel = ({ position, rotationY, label, variant, accent }: PositionPanelConfig) => {
     const texture = useMemo(() => {
@@ -74,16 +112,13 @@ const PositionPanel = ({ position, rotationY, label, variant, accent }: Position
 
 export const Arena = () => (
     <group>
-        {/* ground */}
+        {/* Flat terrain with an opening for the recessed emplacement. */}
         <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[420, 420]} />
+            <ringGeometry args={[BUNKER_OPENING_RADIUS, ARENA_GROUND_RADIUS, 128]} />
             <meshStandardMaterial color="#416d52" roughness={0.94} />
         </mesh>
 
-        <gridHelper
-            args={[240, 24, "#5e91a2", "#315b64"]}
-            position={[0, 0.025, 0]}
-        />
+        <GroundGrid />
 
         {GUIDE_RINGS.map((radius, index) => (
             <GuideRing
@@ -93,12 +128,50 @@ export const Arena = () => (
             />
         ))}
 
-        {/* centred circle w/ a ring */}
-        <mesh receiveShadow position={[0, 0.12, 0]}>
-            <cylinderGeometry args={[5.5, 6.2, 0.24, 48]} />
+        {/* Recessed player bunker. */}
+        <mesh
+            castShadow
+            receiveShadow
+            position={[0, BUNKER_FLOOR_Y / 2, 0]}
+        >
+            <cylinderGeometry
+                args={[
+                    BUNKER_OPENING_RADIUS,
+                    BUNKER_OPENING_RADIUS,
+                    Math.abs(BUNKER_FLOOR_Y),
+                    96,
+                    1,
+                    true,
+                ]}
+            />
+            <meshStandardMaterial
+                color="#273a3b"
+                roughness={0.84}
+                metalness={0.08}
+                side={THREE.DoubleSide}
+            />
+        </mesh>
+
+        <mesh receiveShadow position={[0, BUNKER_FLOOR_Y - 0.1, 0]}>
+            <cylinderGeometry args={[BUNKER_OPENING_RADIUS, BUNKER_OPENING_RADIUS, 0.2, 96]} />
             <meshStandardMaterial color="#183c4b" roughness={0.75} metalness={0.1} />
         </mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.25, 0]}>
+
+        <mesh
+            receiveShadow
+            rotation={[-Math.PI / 2, 0, 0]}
+            position={[0, 0.035, 0]}
+        >
+            <ringGeometry
+                args={[BUNKER_OPENING_RADIUS, BUNKER_RIM_OUTER_RADIUS, 96]}
+            />
+            <meshStandardMaterial color="#263f43" roughness={0.7} metalness={0.18} />
+        </mesh>
+
+        <mesh
+            rotation={[-Math.PI / 2, 0, 0]}
+            position={[0, BUNKER_FLOOR_Y + 0.015, 0]}
+        >
             <ringGeometry args={[4.4, 5.05, 48]} />
             <meshBasicMaterial color="#52d6f4" transparent opacity={0.8} />
         </mesh>
