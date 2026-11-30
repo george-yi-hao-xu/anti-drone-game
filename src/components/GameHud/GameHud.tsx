@@ -37,6 +37,11 @@ export const GameHud = observer(() => {
     const recoilBloom = Math.min(1, runtime.recoil / MISSION.maxRecoil) * 8;
     const reticleHalfGap = 3 + (1 - runtime.aimProgress) * 13 + recoilBloom;
     const reticleOpacity = Math.max(0, 1 - runtime.aimProgress);
+    const statusMessage = hud.reloading
+        ? "RELOADING"
+        : hud.message === "DEFENSE ACTIVE"
+          ? null
+          : hud.message;
 
     return (
         <aside className="game-hud" aria-label="Combat status">
@@ -74,14 +79,22 @@ export const GameHud = observer(() => {
                 </section>
             </div>
 
-            <div className="game-hud__status" role="status" aria-live="polite">
-                <span className={hud.targetUnsafe ? "hud-status hud-status--danger" : "hud-status"}>
-                    {hud.reloading ? "RELOADING" : hud.message}
-                </span>
-                {hud.targetRange !== null && (
-                    <span className="hud-range">{Math.round(hud.targetRange)} M</span>
-                )}
-            </div>
+            {(statusMessage || hud.targetRange !== null) && (
+                <div className="game-hud__status" role="status" aria-live="polite">
+                    {statusMessage && (
+                        <span
+                            className={
+                                hud.targetUnsafe ? "hud-status hud-status--danger" : "hud-status"
+                            }
+                        >
+                            {statusMessage}
+                        </span>
+                    )}
+                    {hud.targetRange !== null && (
+                        <span className="hud-range">{Math.round(hud.targetRange)} M</span>
+                    )}
+                </div>
+            )}
 
             {/* 屏幕中央的准星  */}
             <div

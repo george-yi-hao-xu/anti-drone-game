@@ -37,6 +37,7 @@ describe("GameHud", () => {
         expect(screen.getByLabelText("Drones destroyed").textContent).toContain("1");
         expect(screen.getByLabelText("Fire mode").textContent).toContain("AUTO");
         expect(screen.getByLabelText("Ammunition").textContent).toContain("07/ 84");
+        expect(screen.queryByText("DEFENSE ACTIVE")).toBeNull();
     });
 
     it("shows the reload prompt only when the magazine is low and not reloading", () => {
