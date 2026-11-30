@@ -2,7 +2,7 @@
 
 .game-radar {
     position: absolute;
-    bottom: tokens.$space-xl;
+    top: tokens.$space-xl;
     left: tokens.$space-xl;
     width: 240px;
     height: 240px;
@@ -117,7 +117,7 @@
 
 @media (max-width: tokens.$breakpoint-compact) {
     .game-radar {
-        bottom: tokens.$space-md;
+        top: tokens.$space-md;
         left: tokens.$space-md;
         width: 142px;
         height: 142px;
@@ -126,6 +126,7 @@
 
 @media (max-width: tokens.$breakpoint-radar-small) {
     .game-radar {
+        top: 142px;
         width: 116px;
         height: 116px;
     }

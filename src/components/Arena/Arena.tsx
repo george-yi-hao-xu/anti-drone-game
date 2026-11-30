@@ -222,14 +222,6 @@ export const Arena = () => {
                 />
             </mesh>
 
-            <mesh
-                rotation={[-Math.PI / 2, 0, 0]}
-                position={[0, BUNKER_FLOOR_Y + 0.015, 0]}
-            >
-                <ringGeometry args={[4.4, 5.05, 48]} />
-                <meshBasicMaterial color="#52d6f4" transparent opacity={0.8} />
-            </mesh>
-
             {BEARING_PANELS.map((panel) => (
                 <PositionPanel key={`bearing-${panel.label}`} {...panel} />
             ))}

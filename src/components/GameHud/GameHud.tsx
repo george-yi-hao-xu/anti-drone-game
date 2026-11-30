@@ -40,12 +40,14 @@ export const GameHud = observer(() => {
 
     return (
         <aside className="game-hud" aria-label="Combat status">
-            <div className="game-hud__top-left">
+            <div className="game-hud__timer">
                 <section className="hud-panel hud-panel--mission" aria-label="Mission timer">
                     <span className="hud-label">Hold position</span>
                     <strong className="hud-time">{formatTime(hud.elapsed)}</strong>
                 </section>
+            </div>
 
+            <div className="game-hud__top-right">
                 <section className="hud-panel hud-panel--health" aria-label="Player health">
                     <div className="hud-row">
                         <span className="hud-label">Integrity</span>
@@ -58,10 +60,11 @@ export const GameHud = observer(() => {
                         />
                     </div>
                 </section>
-            </div>
 
-            <div className="game-hud__top-right">
-                <section className="hud-panel hud-panel--compact" aria-label="Drones destroyed">
+                <section
+                    className="hud-panel hud-panel--compact hud-panel--destroyed"
+                    aria-label="Drones destroyed"
+                >
                     <span className="hud-label">Destroyed</span>
                     <strong>{hud.kills}</strong>
                 </section>
