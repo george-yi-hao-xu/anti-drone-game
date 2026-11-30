@@ -64,7 +64,6 @@ function fire(camera: THREE.Camera) {
         hit.drone.destroyed = true;
         hit.drone.active = false;
         hud.recordKill();
-        hud.setMessage("TARGET DESTROYED");
 
         const horizontalRange = Math.hypot(
             hit.drone.position.x - PLAYER_POSITION[0],
@@ -140,7 +139,6 @@ export const WeaponSystem = () => {
             if (event.code === "KeyB" && !event.repeat) {
                 hud.toggleFireMode();
                 runtime.setFireHeld(false);
-                hud.setMessage(`${hud.fireMode} FIRE`);
             }
         };
 

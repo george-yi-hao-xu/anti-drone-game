@@ -2,7 +2,7 @@
 
 .game-radar {
     position: absolute;
-    bottom: tokens.$space-xl;
+    top: tokens.$space-xl;
     left: tokens.$space-xl;
     width: 240px;
     height: 240px;
@@ -83,17 +83,21 @@
 .game-radar__cardinal {
     position: absolute;
     z-index: tokens.$layer-radar-label;
-    color: tokens.$color-accent;
+    color: tokens.$color-text-primary;
     font-size: 1rem;
     font-weight: tokens.$font-weight-bold;
     line-height: 1;
-    text-shadow: tokens.$glow-accent;
+}
+
+.game-radar__player,
+.game-radar__drone,
+.game-radar__drone-arrow {
+    position: absolute;
+    z-index: tokens.$layer-radar-content;
 }
 
 .game-radar__player,
 .game-radar__drone {
-    position: absolute;
-    z-index: tokens.$layer-radar-content;
     border-radius: tokens.$radius-round;
     transform: translate(-50%, -50%);
 }
@@ -115,9 +119,25 @@
     box-shadow: tokens.$glow-radar-drone;
 }
 
+.game-radar__drone-arrow {
+    width: 10px;
+    height: 10px;
+    filter: drop-shadow(0 0 4px rgba(tokens.$color-danger, 0.9));
+    transform-origin: center;
+}
+
+.game-radar__drone-arrow::before {
+    position: absolute;
+    inset: 0;
+    border-top: 2px solid tokens.$color-danger;
+    border-right: 2px solid tokens.$color-danger;
+    content: "";
+    transform: rotate(45deg);
+}
+
 @media (max-width: tokens.$breakpoint-compact) {
     .game-radar {
-        bottom: tokens.$space-md;
+        top: tokens.$space-md;
         left: tokens.$space-md;
         width: 142px;
         height: 142px;
@@ -126,6 +146,7 @@
 
 @media (max-width: tokens.$breakpoint-radar-small) {
     .game-radar {
+        top: 142px;
         width: 116px;
         height: 116px;
     }

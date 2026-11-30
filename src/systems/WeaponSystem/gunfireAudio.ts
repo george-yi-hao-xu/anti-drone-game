@@ -1,4 +1,4 @@
-import gunfireUrl from "~/resources/sound/gun-shot-359196.mp3";
+import gunfireUrl from "~/resources/sound/gunfire-cs-style.wav";
 
 const shotsPool = typeof Audio === "undefined"
     ? []

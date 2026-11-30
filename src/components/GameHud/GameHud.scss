@@ -11,27 +11,28 @@
     // opacity: 0.5;
 }
 
-.game-hud__top-left,
+.game-hud__timer,
 .game-hud__top-right {
     position: absolute;
     top: tokens.$space-xl;
-    display: flex;
-    gap: tokens.$space-sm;
 }
 
-.game-hud__top-left {
-    left: tokens.$space-xl;
+.game-hud__timer {
+    left: 50%;
+    transform: translateX(-50%);
 }
 
 .game-hud__top-right {
     right: tokens.$space-xl;
+    display: flex;
+    gap: tokens.$space-sm;
 }
 
 .hud-panel,
 .hud-ammo {
     border: tokens.$border-width-thin solid rgba(tokens.$color-accent, 0.3);
-    background: tokens.$background-hud-panel;
-    box-shadow: tokens.$shadow-hud-panel;
+    // background: tokens.$background-hud-panel;
+    // box-shadow: tokens.$shadow-hud-panel;
     backdrop-filter: blur(tokens.$blur-panel);
 }
 
@@ -55,7 +56,7 @@
 
 .hud-label {
     display: block;
-    color: tokens.$color-text-muted;
+    color: tokens.$color-text-primary;
     font-size: 0.64rem;
     font-weight: tokens.$font-weight-bold;
     letter-spacing: tokens.$tracking-label;
@@ -65,11 +66,11 @@
 
 .hud-time {
     display: block;
-    margin-top: tokens.$space-xs;
-    color: tokens.$color-accent;
+    color: tokens.$color-text-primary;
     font-size: 1.65rem;
     line-height: 1;
     letter-spacing: 0.04em;
+    text-align: center;
 }
 
 .hud-panel--compact strong {
@@ -77,6 +78,21 @@
     margin-top: tokens.$space-xs;
     color: tokens.$color-text-primary;
     font-size: tokens.$font-size-body;
+}
+
+.hud-fire-mode {
+    display: flex;
+    align-items: center;
+    gap: tokens.$space-xxs;
+    min-height: 18px;
+}
+
+.hud-fire-mode__round {
+    display: block;
+    width: 3px;
+    height: 12px;
+    background: #fff;
+    clip-path: polygon(50% 0, 100% 24%, 100% 90%, 78% 100%, 22% 100%, 0 90%, 0 24%);
 }
 
 .hud-row {
@@ -108,7 +124,7 @@
 }
 
 .hud-meter__fill--ready {
-    background: tokens.$color-accent;
+    background: tokens.$color-text-primary;
 }
 
 .hud-meter__fill--warning {
@@ -122,7 +138,7 @@
 
 .game-hud__status {
     position: absolute;
-    top: 30px;
+    top: 112px;
     left: 50%;
     display: grid;
     justify-items: center;
@@ -223,6 +239,12 @@
     border-color: rgba(tokens.$color-warning, 0.5);
 }
 
+.hud-ammo__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
 .hud-ammo__count {
     display: flex;
     align-items: baseline;
@@ -275,18 +297,14 @@
 }
 
 @media (max-width: tokens.$breakpoint-compact) {
-    .game-hud__top-left,
+    .game-hud__timer,
     .game-hud__top-right {
         top: tokens.$space-md;
-        gap: 6px;
-    }
-
-    .game-hud__top-left {
-        left: tokens.$space-md;
     }
 
     .game-hud__top-right {
         right: tokens.$space-md;
+        gap: 6px;
     }
 
     .hud-panel {
@@ -311,7 +329,7 @@
 
 @media (max-width: tokens.$breakpoint-hud-small) {
     .hud-panel--health,
-    .game-hud__top-right .hud-panel:first-child {
+    .hud-panel--destroyed {
         display: none;
     }
 

@@ -1,13 +1,61 @@
+import { useLoader } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { MISSION } from "~/constants";
+import concreteTextureUrl from "~/resources/textures/bunker-concrete.webp";
+import grassTextureUrl from "~/resources/textures/terrain-grass.webp";
+import { BEARING_PANELS, type PositionPanelConfig } from "./arenaLayout";
 import {
-    BEARING_PANELS,
-    CARDINAL_PANELS,
-    type PositionPanelConfig,
-} from "./arenaLayout";
+    ARENA_GROUND_RADIUS,
+    BUNKER_FLOOR_Y,
+    BUNKER_OPENING_RADIUS,
+    BUNKER_RIM_OUTER_RADIUS,
+    createGroundGridSegments,
+} from "./arenaTerrain";
 
 const GUIDE_RINGS = [MISSION.safetyRadius, 50, 90];
+
+const cloneRepeatingTexture = (
+    source: THREE.Texture,
+    repeatX: number,
+    repeatY: number,
+) => {
+    const texture = source.clone();
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(repeatX, repeatY);
+    texture.minFilter = THREE.LinearMipmapLinearFilter;
+    texture.magFilter = THREE.LinearFilter;
+    texture.anisotropy = 4;
+    texture.needsUpdate = true;
+    return texture;
+};
+
+const useArenaTextures = () => {
+    const [grassSource, concreteSource] = useLoader(THREE.TextureLoader, [
+        grassTextureUrl,
+        concreteTextureUrl,
+    ]);
+    const textures = useMemo(
+        () => ({
+            grass: cloneRepeatingTexture(grassSource, 64, 64),
+            concreteWall: cloneRepeatingTexture(concreteSource, 8, 1),
+            concreteFloor: cloneRepeatingTexture(concreteSource, 4, 4),
+            concreteRim: cloneRepeatingTexture(concreteSource, 4, 4),
+        }),
+        [concreteSource, grassSource],
+    );
+
+    useEffect(
+        () => () => {
+            Object.values(textures).forEach((texture) => texture.dispose());
+        },
+        [textures],
+    );
+
+    return textures;
+};
 
 const GuideRing = ({ radius, color }: { radius: number; color: string }) => (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.035, 0]}>
@@ -16,7 +64,38 @@ const GuideRing = ({ radius, color }: { radius: number; color: string }) => (
     </mesh>
 );
 
-const PositionPanel = ({ position, rotationY, label, variant, accent }: PositionPanelConfig) => {
+const GroundGrid = () => {
+    const geometry = useMemo(() => {
+        const positions: number[] = [];
+        const colors: number[] = [];
+        const majorColor = new THREE.Color("#5e91a2");
+        const minorColor = new THREE.Color("#315b64");
+
+        createGroundGridSegments().forEach(({ start, end, major }) => {
+            const color = major ? majorColor : minorColor;
+            positions.push(start[0], 0.025, start[1], end[0], 0.025, end[1]);
+            colors.push(color.r, color.g, color.b, color.r, color.g, color.b);
+        });
+
+        const gridGeometry = new THREE.BufferGeometry();
+        gridGeometry.setAttribute(
+            "position",
+            new THREE.Float32BufferAttribute(positions, 3),
+        );
+        gridGeometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+        return gridGeometry;
+    }, []);
+
+    useEffect(() => () => geometry.dispose(), [geometry]);
+
+    return (
+        <lineSegments geometry={geometry}>
+            <lineBasicMaterial vertexColors toneMapped={false} />
+        </lineSegments>
+    );
+};
+
+const PositionPanel = ({ position, rotationY, label }: PositionPanelConfig) => {
     const texture = useMemo(() => {
         const canvas = document.createElement("canvas");
         const context = canvas.getContext("2d");
@@ -32,11 +111,11 @@ const PositionPanel = ({ position, rotationY, label, variant, accent }: Position
             context.lineWidth = 7;
             context.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
 
-            context.fillStyle = accent ?? "#8e9879";
+            context.fillStyle = "#8e9879";
             context.fillRect(15, canvas.height - 24, canvas.width - 30, 10);
 
             context.fillStyle = "#ecebd1";
-            context.font = `900 ${variant === "cardinal" ? 82 : 76}px monospace`;
+            context.font = "900 76px monospace";
             context.textAlign = "center";
             context.textBaseline = "middle";
             context.fillText(label, canvas.width / 2, canvas.height / 2 - 4);
@@ -46,15 +125,12 @@ const PositionPanel = ({ position, rotationY, label, variant, accent }: Position
         panelTexture.colorSpace = THREE.SRGBColorSpace;
         panelTexture.minFilter = THREE.LinearFilter;
         return panelTexture;
-    }, [accent, label, variant]);
+    }, [label]);
 
     useEffect(() => () => texture.dispose(), [texture]);
 
-    const isCardinal = variant === "cardinal";
-
-    // panel size
-    const width = isCardinal ? 3 : 2;
-    const height = isCardinal ? 1.8 : 1;
+    const width = 2;
+    const height = 1;
     const centerY = height / 2 + 0.05;
 
     return (
@@ -72,43 +148,83 @@ const PositionPanel = ({ position, rotationY, label, variant, accent }: Position
     );
 };
 
-export const Arena = () => (
-    <group>
-        {/* ground */}
-        <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[420, 420]} />
-            <meshStandardMaterial color="#416d52" roughness={0.94} />
-        </mesh>
+export const Arena = () => {
+    const textures = useArenaTextures();
 
-        <gridHelper
-            args={[240, 24, "#5e91a2", "#315b64"]}
-            position={[0, 0.025, 0]}
-        />
+    return (
+        <group>
+            {/* Flat terrain with an opening for the recessed emplacement. */}
+            <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
+                <ringGeometry args={[BUNKER_OPENING_RADIUS, ARENA_GROUND_RADIUS, 128]} />
+                <meshStandardMaterial map={textures.grass} roughness={0.96} />
+            </mesh>
 
-        {GUIDE_RINGS.map((radius, index) => (
-            <GuideRing
-                key={radius}
-                radius={radius}
-                color={index === 0 ? "#ffcf5a" : "#8bc8d6"}
-            />
-        ))}
+            <GroundGrid />
 
-        {/* centred circle w/ a ring */}
-        <mesh receiveShadow position={[0, 0.12, 0]}>
-            <cylinderGeometry args={[5.5, 6.2, 0.24, 48]} />
-            <meshStandardMaterial color="#183c4b" roughness={0.75} metalness={0.1} />
-        </mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.25, 0]}>
-            <ringGeometry args={[4.4, 5.05, 48]} />
-            <meshBasicMaterial color="#52d6f4" transparent opacity={0.8} />
-        </mesh>
+            {GUIDE_RINGS.map((radius, index) => (
+                <GuideRing
+                    key={radius}
+                    radius={radius}
+                    color={index === 0 ? "#ffcf5a" : "#8bc8d6"}
+                />
+            ))}
 
-        {CARDINAL_PANELS.map((panel) => (
-            <PositionPanel key={`cardinal-${panel.label}`} {...panel} />
-        ))}
+            {/* Recessed player bunker. */}
+            <mesh
+                castShadow
+                receiveShadow
+                position={[0, BUNKER_FLOOR_Y / 2, 0]}
+            >
+                <cylinderGeometry
+                    args={[
+                        BUNKER_OPENING_RADIUS,
+                        BUNKER_OPENING_RADIUS,
+                        Math.abs(BUNKER_FLOOR_Y),
+                        96,
+                        1,
+                        true,
+                    ]}
+                />
+                <meshStandardMaterial
+                    map={textures.concreteWall}
+                    color="#777c78"
+                    roughness={0.94}
+                    metalness={0}
+                    side={THREE.DoubleSide}
+                />
+            </mesh>
 
-        {BEARING_PANELS.map((panel) => (
-            <PositionPanel key={`bearing-${panel.label}`} {...panel} />
-        ))}
-    </group>
-);
+            <mesh receiveShadow position={[0, BUNKER_FLOOR_Y - 0.1, 0]}>
+                <cylinderGeometry
+                    args={[BUNKER_OPENING_RADIUS, BUNKER_OPENING_RADIUS, 0.2, 96]}
+                />
+                <meshStandardMaterial
+                    map={textures.concreteFloor}
+                    color="#69716f"
+                    roughness={0.95}
+                    metalness={0}
+                />
+            </mesh>
+
+            <mesh
+                receiveShadow
+                rotation={[-Math.PI / 2, 0, 0]}
+                position={[0, 0.035, 0]}
+            >
+                <ringGeometry
+                    args={[BUNKER_OPENING_RADIUS, BUNKER_RIM_OUTER_RADIUS, 96]}
+                />
+                <meshStandardMaterial
+                    map={textures.concreteRim}
+                    color="#747b78"
+                    roughness={0.9}
+                    metalness={0}
+                />
+            </mesh>
+
+            {BEARING_PANELS.map((panel) => (
+                <PositionPanel key={`bearing-${panel.label}`} {...panel} />
+            ))}
+        </group>
+    );
+};

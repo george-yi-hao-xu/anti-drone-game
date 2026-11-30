@@ -37,15 +37,22 @@ export const GameHud = observer(() => {
     const recoilBloom = Math.min(1, runtime.recoil / MISSION.maxRecoil) * 8;
     const reticleHalfGap = 3 + (1 - runtime.aimProgress) * 13 + recoilBloom;
     const reticleOpacity = Math.max(0, 1 - runtime.aimProgress);
+    const statusMessage = hud.reloading
+        ? "RELOADING"
+        : hud.message === "DEFENSE ACTIVE"
+          ? null
+          : hud.message;
 
     return (
         <aside className="game-hud" aria-label="Combat status">
-            <div className="game-hud__top-left">
+            <div className="game-hud__timer">
                 <section className="hud-panel hud-panel--mission" aria-label="Mission timer">
-                    <span className="hud-label">Hold position</span>
+                    {/* timer ui */}
                     <strong className="hud-time">{formatTime(hud.elapsed)}</strong>
                 </section>
+            </div>
 
+            <div className="game-hud__top-right">
                 <section className="hud-panel hud-panel--health" aria-label="Player health">
                     <div className="hud-row">
                         <span className="hud-label">Integrity</span>
@@ -58,27 +65,32 @@ export const GameHud = observer(() => {
                         />
                     </div>
                 </section>
-            </div>
 
-            <div className="game-hud__top-right">
-                <section className="hud-panel hud-panel--compact" aria-label="Drones destroyed">
+                <section
+                    className="hud-panel hud-panel--compact hud-panel--destroyed"
+                    aria-label="Drones destroyed"
+                >
                     <span className="hud-label">Destroyed</span>
                     <strong>{hud.kills}</strong>
                 </section>
-                <section className="hud-panel hud-panel--compact" aria-label="Fire mode">
-                    <span className="hud-label">Fire mode</span>
-                    <strong>{hud.fireMode}</strong>
-                </section>
             </div>
 
-            <div className="game-hud__status" role="status" aria-live="polite">
-                <span className={hud.targetUnsafe ? "hud-status hud-status--danger" : "hud-status"}>
-                    {hud.reloading ? "RELOADING" : hud.message}
-                </span>
-                {hud.targetRange !== null && (
-                    <span className="hud-range">{Math.round(hud.targetRange)} M</span>
-                )}
-            </div>
+            {(statusMessage || hud.targetRange !== null) && (
+                <div className="game-hud__status" role="status" aria-live="polite">
+                    {statusMessage && (
+                        <span
+                            className={
+                                hud.targetUnsafe ? "hud-status hud-status--danger" : "hud-status"
+                            }
+                        >
+                            {statusMessage}
+                        </span>
+                    )}
+                    {hud.targetRange !== null && (
+                        <span className="hud-range">{Math.round(hud.targetRange)} M</span>
+                    )}
+                </div>
+            )}
 
             {/* 屏幕中央的准星  */}
             <div
@@ -100,7 +112,22 @@ export const GameHud = observer(() => {
                 className={`hud-ammo${hud.reloading ? " hud-ammo--reloading" : ""}`}
                 aria-label="Ammunition"
             >
-                <span className="hud-label">Ammunition</span>
+                <div className="hud-ammo__header">
+                    <span className="hud-label">Ammunition</span>
+                    <div
+                        className="hud-fire-mode"
+                        role="img"
+                        aria-label={
+                            hud.fireMode === "AUTO"
+                                ? "Automatic fire mode"
+                                : "Semi-automatic fire mode"
+                        }
+                    >
+                        {Array.from({ length: hud.fireMode === "AUTO" ? 5 : 1 }, (_, index) => (
+                            <span key={index} className="hud-fire-mode__round" aria-hidden="true" />
+                        ))}
+                    </div>
+                </div>
                 <div className="hud-ammo__count">
                     <strong>{String(hud.ammo).padStart(2, "0")}</strong>
                     <span>/ {hud.reserve}</span>

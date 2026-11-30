@@ -6,13 +6,14 @@ import { projectToRadar } from "./radarMath";
 import "./GameRadar.scss";
 
 const RADAR_RANGE = 140;
+const OUT_OF_RANGE_ARROW_OFFSET_PX = 20;
 const CARDINAL_DIRECTIONS = [
     { label: "N", x: 0, z: -1 },
     { label: "E", x: 1, z: 0 },
     { label: "S", x: 0, z: 1 },
     { label: "W", x: -1, z: 0 },
 ] as const;
-const CARDINAL_OFFSET_PX = 12;
+const CARDINAL_OFFSET_PX = 45;
 
 export const GameRadar = observer(() => {
     // Reading elapsed keeps this DOM display synchronized with the Three.js frame loop.
@@ -69,8 +70,16 @@ export const GameRadar = observer(() => {
                     return (
                         <span
                             key={drone.id}
-                            className="game-radar__drone"
-                            style={{ left: `${point.left}%`, top: `${point.top}%` }}
+                            className={point.isOutOfRange
+                                ? "game-radar__drone-arrow"
+                                : "game-radar__drone"}
+                            style={{
+                                left: `${point.left}%`,
+                                top: `${point.top}%`,
+                                transform: point.isOutOfRange
+                                    ? `translate(-50%, -50%) rotate(${point.directionRadians}rad) translateX(${OUT_OF_RANGE_ARROW_OFFSET_PX}px)`
+                                    : undefined,
+                            }}
                         />
                     );
                 })}
