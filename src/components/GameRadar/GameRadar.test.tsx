@@ -32,6 +32,6 @@ describe("GameRadar", () => {
         expect(arrow?.style.left).toBe("93%");
         expect(arrow?.style.top).toBe("50%");
         expect(arrow?.style.transform).toContain("rotate(0rad)");
-        expect(arrow?.style.transform).toContain("translateX(5px)");
+        expect(arrow?.style.transform).toContain("translateX(20px)");
     });
 });

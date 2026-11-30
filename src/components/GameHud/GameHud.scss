@@ -31,8 +31,8 @@
 .hud-panel,
 .hud-ammo {
     border: tokens.$border-width-thin solid rgba(tokens.$color-accent, 0.3);
-    background: tokens.$background-hud-panel;
-    box-shadow: tokens.$shadow-hud-panel;
+    // background: tokens.$background-hud-panel;
+    // box-shadow: tokens.$shadow-hud-panel;
     backdrop-filter: blur(tokens.$blur-panel);
 }
 
@@ -56,7 +56,7 @@
 
 .hud-label {
     display: block;
-    color: tokens.$color-text-muted;
+    color: tokens.$color-text-primary;
     font-size: 0.64rem;
     font-weight: tokens.$font-weight-bold;
     letter-spacing: tokens.$tracking-label;
@@ -66,7 +66,7 @@
 
 .hud-time {
     display: block;
-    color: tokens.$color-accent;
+    color: tokens.$color-text-primary;
     font-size: 1.65rem;
     line-height: 1;
     letter-spacing: 0.04em;
@@ -83,14 +83,14 @@
 .hud-fire-mode {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: tokens.$space-xxs;
     min-height: 18px;
 }
 
 .hud-fire-mode__round {
     display: block;
-    width: 4px;
-    height: 18px;
+    width: 3px;
+    height: 12px;
     background: #fff;
     clip-path: polygon(50% 0, 100% 24%, 100% 90%, 78% 100%, 22% 100%, 0 90%, 0 24%);
 }
@@ -124,7 +124,7 @@
 }
 
 .hud-meter__fill--ready {
-    background: tokens.$color-accent;
+    background: tokens.$color-text-primary;
 }
 
 .hud-meter__fill--warning {

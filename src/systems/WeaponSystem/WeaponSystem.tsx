@@ -139,7 +139,6 @@ export const WeaponSystem = () => {
             if (event.code === "KeyB" && !event.repeat) {
                 hud.toggleFireMode();
                 runtime.setFireHeld(false);
-                hud.setMessage(`${hud.fireMode} FIRE`);
             }
         };
 
