@@ -3,6 +3,8 @@ const RADAR_EDGE_PERCENT = 43;
 export interface RadarPoint {
     left: number;
     top: number;
+    isOutOfRange: boolean;
+    directionRadians: number;
 }
 
 export function projectToRadar(
@@ -17,8 +19,10 @@ export function projectToRadar(
     let normalizedX = (cos * x - sin * z) / safeRange;
     let normalizedZ = (sin * x + cos * z) / safeRange;
     const distance = Math.hypot(normalizedX, normalizedZ);
+    const isOutOfRange = distance > 1;
+    const directionRadians = Math.atan2(normalizedZ, normalizedX);
 
-    if (distance > 1) {
+    if (isOutOfRange) {
         normalizedX /= distance;
         normalizedZ /= distance;
     }
@@ -26,5 +30,7 @@ export function projectToRadar(
     return {
         left: 50 + normalizedX * RADAR_EDGE_PERCENT,
         top: 50 + normalizedZ * RADAR_EDGE_PERCENT,
+        isOutOfRange,
+        directionRadians,
     };
 }
