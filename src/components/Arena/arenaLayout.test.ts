@@ -1,53 +1,43 @@
 import { describe, expect, it } from "vitest";
 import {
+    BEARING_PANEL_BASE_Y,
     BEARING_PANEL_RADIUS,
     BEARING_PANELS,
-    CARDINAL_PANEL_RADIUS,
-    CARDINAL_PANELS,
     formatBearingLabel,
 } from "./arenaLayout";
+import { BUNKER_FLOOR_Y, BUNKER_OPENING_RADIUS } from "./arenaTerrain";
 
 describe("arena panel layout", () => {
-    it("formats clockwise bearings with cardinal quarter labels", () => {
+    it("formats twelve clockwise numeric bearings", () => {
         expect(BEARING_PANELS.map((panel) => panel.label)).toEqual([
-            "N",
-            "023",
-            "045",
-            "068",
-            "E",
-            "113",
-            "135",
-            "158",
-            "S",
-            "203",
-            "225",
-            "248",
-            "W",
-            "293",
-            "315",
-            "338",
+            "000",
+            "030",
+            "060",
+            "090",
+            "120",
+            "150",
+            "180",
+            "210",
+            "240",
+            "270",
+            "300",
+            "330",
         ]);
-        expect(formatBearingLabel(1)).toBe("023");
+        expect(formatBearingLabel(1)).toBe("030");
     });
 
-    it("places the cardinal panels on the expected Three.js axes", () => {
-        expect(CARDINAL_PANELS.map((panel) => panel.position)).toEqual([
-            [0, 0, -CARDINAL_PANEL_RADIUS],
-            [CARDINAL_PANEL_RADIUS, 0, 0],
-            [0, 0, CARDINAL_PANEL_RADIUS],
-            [-CARDINAL_PANEL_RADIUS, 0, 0],
-        ]);
-    });
-
-    it("faces every bearing panel toward the origin", () => {
-        expect(BEARING_PANELS).toHaveLength(16);
+    it("mounts every bearing panel inside the bunker wall", () => {
+        expect(BEARING_PANELS).toHaveLength(12);
+        expect(BEARING_PANEL_RADIUS).toBeLessThan(BUNKER_OPENING_RADIUS);
+        expect(BEARING_PANEL_BASE_Y).toBeGreaterThan(BUNKER_FLOOR_Y);
 
         for (const panel of BEARING_PANELS) {
-            const [x, , z] = panel.position;
+            const [x, y, z] = panel.position;
             const distance = Math.hypot(x, z);
             const forwardX = Math.sin(panel.rotationY);
             const forwardZ = Math.cos(panel.rotationY);
 
+            expect(y).toBe(BEARING_PANEL_BASE_Y);
             expect(forwardX).toBeCloseTo(-x / distance);
             expect(forwardZ).toBeCloseTo(-z / distance);
             expect(distance).toBeCloseTo(BEARING_PANEL_RADIUS);

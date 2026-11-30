@@ -1,11 +1,7 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { MISSION } from "~/constants";
-import {
-    BEARING_PANELS,
-    CARDINAL_PANELS,
-    type PositionPanelConfig,
-} from "./arenaLayout";
+import { BEARING_PANELS, type PositionPanelConfig } from "./arenaLayout";
 import {
     ARENA_GROUND_RADIUS,
     BUNKER_FLOOR_Y,
@@ -54,7 +50,7 @@ const GroundGrid = () => {
     );
 };
 
-const PositionPanel = ({ position, rotationY, label, variant, accent }: PositionPanelConfig) => {
+const PositionPanel = ({ position, rotationY, label }: PositionPanelConfig) => {
     const texture = useMemo(() => {
         const canvas = document.createElement("canvas");
         const context = canvas.getContext("2d");
@@ -70,11 +66,11 @@ const PositionPanel = ({ position, rotationY, label, variant, accent }: Position
             context.lineWidth = 7;
             context.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
 
-            context.fillStyle = accent ?? "#8e9879";
+            context.fillStyle = "#8e9879";
             context.fillRect(15, canvas.height - 24, canvas.width - 30, 10);
 
             context.fillStyle = "#ecebd1";
-            context.font = `900 ${variant === "cardinal" ? 82 : 76}px monospace`;
+            context.font = "900 76px monospace";
             context.textAlign = "center";
             context.textBaseline = "middle";
             context.fillText(label, canvas.width / 2, canvas.height / 2 - 4);
@@ -84,15 +80,12 @@ const PositionPanel = ({ position, rotationY, label, variant, accent }: Position
         panelTexture.colorSpace = THREE.SRGBColorSpace;
         panelTexture.minFilter = THREE.LinearFilter;
         return panelTexture;
-    }, [accent, label, variant]);
+    }, [label]);
 
     useEffect(() => () => texture.dispose(), [texture]);
 
-    const isCardinal = variant === "cardinal";
-
-    // panel size
-    const width = isCardinal ? 3 : 2;
-    const height = isCardinal ? 1.8 : 1;
+    const width = 2;
+    const height = 1;
     const centerY = height / 2 + 0.05;
 
     return (
@@ -175,10 +168,6 @@ export const Arena = () => (
             <ringGeometry args={[4.4, 5.05, 48]} />
             <meshBasicMaterial color="#52d6f4" transparent opacity={0.8} />
         </mesh>
-
-        {CARDINAL_PANELS.map((panel) => (
-            <PositionPanel key={`cardinal-${panel.label}`} {...panel} />
-        ))}
 
         {BEARING_PANELS.map((panel) => (
             <PositionPanel key={`bearing-${panel.label}`} {...panel} />
