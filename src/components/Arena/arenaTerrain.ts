@@ -4,7 +4,7 @@ export const ARENA_GRID_DIVISIONS = 24;
 
 export const BUNKER_OPENING_RADIUS = 6.5;
 export const BUNKER_RIM_OUTER_RADIUS = 7.1;
-export const BUNKER_FLOOR_Y = -1.5;
+export const BUNKER_FLOOR_Y = -2.4;
 
 export interface GroundGridSegment {
     start: readonly [number, number];
