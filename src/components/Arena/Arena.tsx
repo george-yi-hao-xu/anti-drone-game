@@ -1,7 +1,9 @@
 import { useLoader } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MISSION } from "~/constants";
+import sandbagBunkerUrl from "~/resources/models/sandbag-bunker.glb";
 import concreteTextureUrl from "~/resources/textures/bunker-concrete.webp";
 import grassTextureUrl from "~/resources/textures/terrain-grass.webp";
 import { BEARING_PANELS, type PositionPanelConfig } from "./arenaLayout";
@@ -93,6 +95,22 @@ const GroundGrid = () => {
             <lineBasicMaterial vertexColors toneMapped={false} />
         </lineSegments>
     );
+};
+
+const SandbagBunker = () => {
+    const gltf = useLoader(GLTFLoader, sandbagBunkerUrl);
+    const scene = useMemo(() => {
+        const clone = gltf.scene.clone(true);
+        clone.traverse((object: THREE.Object3D) => {
+            if (object instanceof THREE.Mesh) {
+                object.castShadow = true;
+                object.receiveShadow = true;
+            }
+        });
+        return clone;
+    }, [gltf.scene]);
+
+    return <primitive object={scene} dispose={null} />;
 };
 
 const PositionPanel = ({ position, rotationY, label }: PositionPanelConfig) => {
@@ -221,6 +239,8 @@ export const Arena = () => {
                     metalness={0}
                 />
             </mesh>
+
+            <SandbagBunker />
 
             {BEARING_PANELS.map((panel) => (
                 <PositionPanel key={`bearing-${panel.label}`} {...panel} />
