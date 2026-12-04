@@ -149,6 +149,17 @@ const NumericPositionPanel = ({ position, rotationY, label }: PositionPanelConfi
             context.textAlign = "center";
             context.textBaseline = "middle";
             context.fillText(label, canvas.width / 2, canvas.height / 2 - 4);
+
+            // 随机擦除少量细小区域，模拟墙面喷漆斑驳脱落的效果。
+            const STRENGTH = 1500
+            for (let index = 0; index < STRENGTH; index += 1) {
+                context.clearRect(
+                    Math.random() * canvas.width,
+                    Math.random() * canvas.height,
+                    2 + Math.random() * 8,
+                    2 + Math.random() * 2,
+                );
+            }
         }
 
         const panelTexture = new THREE.CanvasTexture(canvas);

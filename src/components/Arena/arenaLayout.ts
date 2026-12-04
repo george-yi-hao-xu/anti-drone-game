@@ -6,7 +6,7 @@ export interface PositionPanelConfig {
     label: string;
 }
 
-const NUM_MARK = 12;
+const NUM_MARK = 8;
 
 export const BEARING_PANEL_RADIUS = BUNKER_OPENING_RADIUS - 0.01;
 export const BEARING_PANEL_BASE_Y = BUNKER_FLOOR_Y + 0.3;
