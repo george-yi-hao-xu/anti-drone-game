@@ -3,6 +3,7 @@ import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import concreteTextureUrl from "~/resources/textures/bunker-concrete.webp";
 import terrainTextureUrl from "~/resources/textures/terrain-scorched-soil.webp";
+import { DeadTrees } from "./DeadTrees";
 import {
     BEARING_PANEL_RADIUS,
     BEARING_PANELS,
@@ -217,6 +218,7 @@ export const Arena = () => {
     return (
         <group>
             <Terrain texture={textures.terrain} />
+            <DeadTrees />
 
             {/* Recessed player bunker. */}
             <mesh
