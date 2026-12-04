@@ -2,8 +2,12 @@ import { useLoader } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import concreteTextureUrl from "~/resources/textures/bunker-concrete.webp";
-import grassTextureUrl from "~/resources/textures/terrain-grass.webp";
-import { BEARING_PANELS, type PositionPanelConfig } from "./arenaLayout";
+import terrainTextureUrl from "~/resources/textures/terrain-scorched-soil.webp";
+import {
+    BEARING_PANEL_RADIUS,
+    BEARING_PANELS,
+    type PositionPanelConfig,
+} from "./arenaLayout";
 import {
     ARENA_GROUND_RADIUS,
     BUNKER_FLOOR_Y,
@@ -32,18 +36,18 @@ const cloneRepeatingTexture = (
 };
 
 const useArenaTextures = () => {
-    const [grassSource, concreteSource] = useLoader(THREE.TextureLoader, [
-        grassTextureUrl,
+    const [terrainSource, concreteSource] = useLoader(THREE.TextureLoader, [
+        terrainTextureUrl,
         concreteTextureUrl,
     ]);
     const textures = useMemo(
         () => ({
-            grass: cloneRepeatingTexture(grassSource, 64, 64),
+            terrain: cloneRepeatingTexture(terrainSource, 64, 64),
             concreteWall: cloneRepeatingTexture(concreteSource, 8, 1),
             concreteFloor: cloneRepeatingTexture(concreteSource, 4, 4),
             concreteRim: cloneRepeatingTexture(concreteSource, 4, 4),
         }),
-        [concreteSource, grassSource],
+        [concreteSource, terrainSource],
     );
 
     useEffect(
@@ -131,27 +135,17 @@ const BunkerRim = ({ texture }: { texture: THREE.Texture }) => {
     );
 };
 
-const PositionPanel = ({ position, rotationY, label }: PositionPanelConfig) => {
+const NumericPositionPanel = ({ position, rotationY, label }: PositionPanelConfig) => {
     const texture = useMemo(() => {
         const canvas = document.createElement("canvas");
         const context = canvas.getContext("2d");
 
-        canvas.width = 256;
-        canvas.height = 128;
+        canvas.width = 512;
+        canvas.height = 256;
 
         if (context) {
-            context.fillStyle = "#343c2c";
-            context.fillRect(0, 0, canvas.width, canvas.height);
-
-            context.strokeStyle = "#c7c9a5";
-            context.lineWidth = 7;
-            context.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
-
-            context.fillStyle = "#8e9879";
-            context.fillRect(15, canvas.height - 24, canvas.width - 30, 10);
-
             context.fillStyle = "#ecebd1";
-            context.font = "900 76px monospace";
+            context.font = "400 196px 'Saira Stencil One'";
             context.textAlign = "center";
             context.textBaseline = "middle";
             context.fillText(label, canvas.width / 2, canvas.height / 2 - 4);
@@ -165,20 +159,42 @@ const PositionPanel = ({ position, rotationY, label }: PositionPanelConfig) => {
 
     useEffect(() => () => texture.dispose(), [texture]);
 
-    const width = 2;
-    const height = 1;
-    const centerY = height / 2 + 0.05;
+    // the number panels' siz
+    const panelWidth = 3;
+    const panelHeight = panelWidth / 2;
+    const centerY = 0 + 0.2;
+    const geometry = useMemo(() => {
+        const curvedPlane = new THREE.PlaneGeometry(panelWidth, panelHeight, 12, 1);
+        const positions = curvedPlane.getAttribute("position");
+
+        for (let index = 0; index < positions.count; index += 1) {
+            const x = positions.getX(index);
+            positions.setZ(
+                index,
+                BEARING_PANEL_RADIUS -
+                    Math.sqrt(BEARING_PANEL_RADIUS ** 2 - x ** 2),
+            );
+        }
+
+        positions.needsUpdate = true;
+        curvedPlane.computeVertexNormals();
+        return curvedPlane;
+    }, []);
+
+    useEffect(() => () => geometry.dispose(), [geometry]);
 
     return (
         <group position={[...position]} rotation={[0, rotationY, 0]}>
-            <mesh castShadow receiveShadow position={[0, centerY, 0]}>
-                <boxGeometry args={[width, height, 0]} />
-                <meshStandardMaterial color="#293124" roughness={0.88} metalness={0.04} />
-            </mesh>
-
-            <mesh position={[0, centerY, 0.105]}>
-                <planeGeometry args={[width * 0.94, height * 0.88]} />
-                <meshBasicMaterial map={texture} toneMapped={false} fog={false} />
+            <mesh receiveShadow position={[0, centerY, 0]} geometry={geometry}>
+                <meshStandardMaterial
+                    map={texture}
+                    transparent
+                    alphaTest={0.1}
+                    roughness={1}
+                    metalness={0}
+                    polygonOffset
+                    polygonOffsetFactor={-1}
+                />
             </mesh>
         </group>
     );
@@ -189,7 +205,7 @@ export const Arena = () => {
 
     return (
         <group>
-            <Terrain texture={textures.grass} />
+            <Terrain texture={textures.terrain} />
 
             {/* Recessed player bunker. */}
             <mesh
@@ -231,7 +247,7 @@ export const Arena = () => {
             <BunkerRim texture={textures.concreteRim} />
 
             {BEARING_PANELS.map((panel) => (
-                <PositionPanel key={`bearing-${panel.label}`} {...panel} />
+                <NumericPositionPanel key={`bearing-${panel.label}`} {...panel} />
             ))}
         </group>
     );

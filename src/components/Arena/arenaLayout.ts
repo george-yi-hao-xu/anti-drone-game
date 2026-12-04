@@ -8,7 +8,7 @@ export interface PositionPanelConfig {
 
 const NUM_MARK = 12;
 
-export const BEARING_PANEL_RADIUS = BUNKER_OPENING_RADIUS - 0.08;
+export const BEARING_PANEL_RADIUS = BUNKER_OPENING_RADIUS - 0.01;
 export const BEARING_PANEL_BASE_Y = BUNKER_FLOOR_Y + 0.3;
 
 const panelRotationTowardOrigin = (x: number, z: number) => Math.atan2(-x, -z);
