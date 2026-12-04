@@ -3,7 +3,8 @@ import { PLAYER_POSITION } from "~/constants";
 import {
     BUNKER_FLOOR_Y,
     BUNKER_RIM_OUTER_RADIUS,
-    createGroundGridSegments,
+    getTerrainHeight,
+    TERRAIN_MAX_ELEVATION,
 } from "./arenaTerrain";
 
 describe("arena terrain layout", () => {
@@ -13,17 +14,27 @@ describe("arena terrain layout", () => {
         expect(PLAYER_POSITION[1] - BUNKER_FLOOR_Y).toBeCloseTo(3.2);
     });
 
-    it("clips every grid segment outside the bunker rim", () => {
-        const segments = createGroundGridSegments();
+    it("keeps the bunker rim level", () => {
+        for (let index = 0; index < 16; index += 1) {
+            const angle = (index / 16) * Math.PI * 2;
+            expect(
+                getTerrainHeight(
+                    Math.cos(angle) * BUNKER_RIM_OUTER_RADIUS,
+                    Math.sin(angle) * BUNKER_RIM_OUTER_RADIUS,
+                ),
+            ).toBe(0);
+        }
+    });
 
-        for (const segment of segments) {
-            const endpointDistances = [segment.start, segment.end].map(([x, z]) =>
-                Math.hypot(x, z),
-            );
-
-            expect(Math.min(...endpointDistances)).toBeGreaterThanOrEqual(
-                BUNKER_RIM_OUTER_RADIUS,
-            );
+    it("creates deterministic elevation within the configured limit", () => {
+        for (let x = -210; x <= 210; x += 15) {
+            for (let z = -210; z <= 210; z += 15) {
+                const height = getTerrainHeight(x, z);
+                expect(getTerrainHeight(x, z)).toBe(height);
+                expect(Math.abs(height)).toBeLessThanOrEqual(
+                    TERRAIN_MAX_ELEVATION,
+                );
+            }
         }
     });
 });

@@ -1,7 +1,6 @@
 import { useLoader } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
-import { MISSION } from "~/constants";
 import concreteTextureUrl from "~/resources/textures/bunker-concrete.webp";
 import grassTextureUrl from "~/resources/textures/terrain-grass.webp";
 import { BEARING_PANELS, type PositionPanelConfig } from "./arenaLayout";
@@ -10,10 +9,8 @@ import {
     BUNKER_FLOOR_Y,
     BUNKER_OPENING_RADIUS,
     BUNKER_RIM_OUTER_RADIUS,
-    createGroundGridSegments,
+    getTerrainHeight,
 } from "./arenaTerrain";
-
-const GUIDE_RINGS = [MISSION.safetyRadius, 50, 90];
 
 const cloneRepeatingTexture = (
     source: THREE.Texture,
@@ -57,41 +54,33 @@ const useArenaTextures = () => {
     return textures;
 };
 
-const GuideRing = ({ radius, color }: { radius: number; color: string }) => (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.035, 0]}>
-        <ringGeometry args={[radius - 0.12, radius + 0.12, 128]} />
-        <meshBasicMaterial color={color} transparent opacity={0.72} />
-    </mesh>
-);
-
-const GroundGrid = () => {
+const Terrain = ({ texture }: { texture: THREE.Texture }) => {
     const geometry = useMemo(() => {
-        const positions: number[] = [];
-        const colors: number[] = [];
-        const majorColor = new THREE.Color("#5e91a2");
-        const minorColor = new THREE.Color("#315b64");
-
-        createGroundGridSegments().forEach(({ start, end, major }) => {
-            const color = major ? majorColor : minorColor;
-            positions.push(start[0], 0.025, start[1], end[0], 0.025, end[1]);
-            colors.push(color.r, color.g, color.b, color.r, color.g, color.b);
-        });
-
-        const gridGeometry = new THREE.BufferGeometry();
-        gridGeometry.setAttribute(
-            "position",
-            new THREE.Float32BufferAttribute(positions, 3),
+        const terrainGeometry = new THREE.RingGeometry(
+            BUNKER_OPENING_RADIUS,
+            ARENA_GROUND_RADIUS,
+            128,
+            64,
         );
-        gridGeometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
-        return gridGeometry;
+        const positions = terrainGeometry.getAttribute("position");
+
+        for (let index = 0; index < positions.count; index += 1) {
+            const x = positions.getX(index);
+            const z = -positions.getY(index);
+            positions.setZ(index, getTerrainHeight(x, z));
+        }
+
+        positions.needsUpdate = true;
+        terrainGeometry.computeVertexNormals();
+        return terrainGeometry;
     }, []);
 
     useEffect(() => () => geometry.dispose(), [geometry]);
 
     return (
-        <lineSegments geometry={geometry}>
-            <lineBasicMaterial vertexColors toneMapped={false} />
-        </lineSegments>
+        <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]} geometry={geometry}>
+            <meshStandardMaterial map={texture} roughness={0.96} />
+        </mesh>
     );
 };
 
@@ -153,21 +142,7 @@ export const Arena = () => {
 
     return (
         <group>
-            {/* Flat terrain with an opening for the recessed emplacement. */}
-            <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
-                <ringGeometry args={[BUNKER_OPENING_RADIUS, ARENA_GROUND_RADIUS, 128]} />
-                <meshStandardMaterial map={textures.grass} roughness={0.96} />
-            </mesh>
-
-            <GroundGrid />
-
-            {GUIDE_RINGS.map((radius, index) => (
-                <GuideRing
-                    key={radius}
-                    radius={radius}
-                    color={index === 0 ? "#ffcf5a" : "#8bc8d6"}
-                />
-            ))}
+            <Terrain texture={textures.grass} />
 
             {/* Recessed player bunker. */}
             <mesh
