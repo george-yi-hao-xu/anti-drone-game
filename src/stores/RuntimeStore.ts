@@ -149,11 +149,13 @@ export class RuntimeStore {
     }
 
     addTracer(start: THREE.Vector3, end: THREE.Vector3) {
+        const travelSeconds = start.distanceTo(end) / MISSION.bulletSpeed;
+
         this.tracers.push({
             id: this.nextEffectId++,
             start: start.clone(),
             end: end.clone(),
-            life: MISSION.tracerSeconds,
+            life: travelSeconds + MISSION.tracerSeconds,
         });
         this.effectRevision += 1;
     }

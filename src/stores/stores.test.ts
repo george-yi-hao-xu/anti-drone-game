@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import * as THREE from "three";
 import { MISSION } from "~/constants";
 import { GameStore } from "./GameStore";
 import { HudStore } from "./HudStore";
@@ -161,5 +162,20 @@ describe("HUD state", () => {
             runtime.registerShot();
         }
         expect(runtime.recoil).toBe(MISSION.maxRecoil);
+    });
+
+    it("keeps tracers alive for their travel and trailing segment", () => {
+        const { runtime } = createStores();
+        const start = new THREE.Vector3(0, 0, 0);
+        const end = new THREE.Vector3(60, 0, 0);
+        const expectedLife = 60 / MISSION.bulletSpeed + MISSION.tracerSeconds;
+
+        runtime.addTracer(start, end);
+
+        expect(runtime.tracers[0].life).toBeCloseTo(expectedLife);
+        runtime.updateEffects(expectedLife - 0.001);
+        expect(runtime.tracers).toHaveLength(1);
+        runtime.updateEffects(0.002);
+        expect(runtime.tracers).toHaveLength(0);
     });
 });

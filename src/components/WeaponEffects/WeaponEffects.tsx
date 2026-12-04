@@ -9,22 +9,33 @@ import type { Burst } from "~/types/Burst";
 import type { Tracer } from "~/types/Tracer";
 
 const TracerEffect = ({ tracer }: { tracer: Tracer }) => {
-    const transform = useMemo(() => {
-        const direction = tracer.end.clone().sub(tracer.start);
-        const length = direction.length();
-        const midpoint = tracer.start.clone().add(tracer.end).multiplyScalar(0.5);
-        const quaternion = new THREE.Quaternion().setFromUnitVectors(
-            new THREE.Vector3(0, 1, 0),
-            direction.normalize(),
-        );
+    const mesh = useRef<THREE.Mesh>(null);
+    const distance = tracer.start.distanceTo(tracer.end);
 
-        return { length, midpoint, quaternion };
-    }, [tracer]);
+    useFrame(() => {
+        if (!mesh.current || distance <= 0) {
+            return;
+        }
+
+        const travelSeconds = distance / MISSION.bulletSpeed;
+        const elapsed = Math.max(
+            0,
+            travelSeconds + MISSION.tracerSeconds - tracer.life,
+        );
+        const progress = Math.min(elapsed / travelSeconds, 1);
+
+        mesh.current.position.lerpVectors(tracer.start, tracer.end, progress);
+    });
 
     return (
-        <mesh position={transform.midpoint} quaternion={transform.quaternion}>
-            <cylinderGeometry args={[0.025, 0.055, transform.length, 6]} />
-            <meshBasicMaterial color="#fff2a8" transparent opacity={0.9} />
+        <mesh ref={mesh} position={tracer.start}>
+            <sphereGeometry args={[0.08, 6, 6]} />
+            <meshBasicMaterial
+                color="#fff2a8"
+                transparent
+                opacity={0.9}
+                depthWrite={false}
+            />
         </mesh>
     );
 };
