@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { PLAYER_POSITION } from "~/constants";
 import {
     BUNKER_FLOOR_Y,
+    BUNKER_OPENING_RADIUS,
+    BUNKER_RIM_BEVEL,
+    BUNKER_RIM_HEIGHT,
     BUNKER_RIM_OUTER_RADIUS,
     getTerrainHeight,
     TERRAIN_MAX_ELEVATION,
@@ -24,6 +27,14 @@ describe("arena terrain layout", () => {
                 ),
             ).toBe(0);
         }
+    });
+
+    it("keeps the raised rim below eye level with a valid beveled top", () => {
+        const rimThickness = BUNKER_RIM_OUTER_RADIUS - BUNKER_OPENING_RADIUS;
+
+        expect(BUNKER_RIM_HEIGHT).toBeLessThan(PLAYER_POSITION[1]);
+        expect(BUNKER_RIM_BEVEL).toBeLessThan(BUNKER_RIM_HEIGHT);
+        expect(BUNKER_RIM_BEVEL * 2).toBeLessThan(rimThickness);
     });
 
     it("creates deterministic elevation within the configured limit", () => {

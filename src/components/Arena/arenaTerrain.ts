@@ -2,6 +2,8 @@ export const ARENA_GROUND_RADIUS = 210;
 
 export const BUNKER_OPENING_RADIUS = 6.5;
 export const BUNKER_RIM_OUTER_RADIUS = 7.1;
+export const BUNKER_RIM_HEIGHT = 0.35;
+export const BUNKER_RIM_BEVEL = 0.03;
 export const BUNKER_FLOOR_Y = -2.4;
 
 export const TERRAIN_MAX_ELEVATION = 2.1;

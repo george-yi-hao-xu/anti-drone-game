@@ -8,6 +8,8 @@ import {
     ARENA_GROUND_RADIUS,
     BUNKER_FLOOR_Y,
     BUNKER_OPENING_RADIUS,
+    BUNKER_RIM_BEVEL,
+    BUNKER_RIM_HEIGHT,
     BUNKER_RIM_OUTER_RADIUS,
     getTerrainHeight,
 } from "./arenaTerrain";
@@ -57,7 +59,7 @@ const useArenaTextures = () => {
 const Terrain = ({ texture }: { texture: THREE.Texture }) => {
     const geometry = useMemo(() => {
         const terrainGeometry = new THREE.RingGeometry(
-            BUNKER_OPENING_RADIUS,
+            BUNKER_RIM_OUTER_RADIUS,
             ARENA_GROUND_RADIUS,
             128,
             64,
@@ -80,6 +82,51 @@ const Terrain = ({ texture }: { texture: THREE.Texture }) => {
     return (
         <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]} geometry={geometry}>
             <meshStandardMaterial map={texture} roughness={0.96} />
+        </mesh>
+    );
+};
+
+const BunkerRim = ({ texture }: { texture: THREE.Texture }) => {
+    const geometry = useMemo(
+        () =>
+            // 旋转集合体，定义6个点，连成截面
+            new THREE.LatheGeometry(
+                [
+                    new THREE.Vector2(BUNKER_OPENING_RADIUS, 0),
+                    new THREE.Vector2(
+                        BUNKER_OPENING_RADIUS,
+                        BUNKER_RIM_HEIGHT - BUNKER_RIM_BEVEL,
+                    ),
+                    new THREE.Vector2(
+                        BUNKER_OPENING_RADIUS + BUNKER_RIM_BEVEL,
+                        BUNKER_RIM_HEIGHT,
+                    ),
+                    new THREE.Vector2(
+                        BUNKER_RIM_OUTER_RADIUS - BUNKER_RIM_BEVEL,
+                        BUNKER_RIM_HEIGHT,
+                    ),
+                    new THREE.Vector2(
+                        BUNKER_RIM_OUTER_RADIUS,
+                        BUNKER_RIM_HEIGHT - BUNKER_RIM_BEVEL,
+                    ),
+                    new THREE.Vector2(BUNKER_RIM_OUTER_RADIUS, 0),
+                ],
+                96,
+            ),
+        [],
+    );
+
+    useEffect(() => () => geometry.dispose(), [geometry]);
+
+    return (
+        <mesh castShadow receiveShadow geometry={geometry}>
+            <meshStandardMaterial
+                map={texture}
+                color="#747b78"
+                roughness={0.9}
+                metalness={0}
+                side={THREE.DoubleSide}
+            />
         </mesh>
     );
 };
@@ -181,21 +228,7 @@ export const Arena = () => {
                 />
             </mesh>
 
-            <mesh
-                receiveShadow
-                rotation={[-Math.PI / 2, 0, 0]}
-                position={[0, 0.035, 0]}
-            >
-                <ringGeometry
-                    args={[BUNKER_OPENING_RADIUS, BUNKER_RIM_OUTER_RADIUS, 96]}
-                />
-                <meshStandardMaterial
-                    map={textures.concreteRim}
-                    color="#747b78"
-                    roughness={0.9}
-                    metalness={0}
-                />
-            </mesh>
+            <BunkerRim texture={textures.concreteRim} />
 
             {BEARING_PANELS.map((panel) => (
                 <PositionPanel key={`bearing-${panel.label}`} {...panel} />
