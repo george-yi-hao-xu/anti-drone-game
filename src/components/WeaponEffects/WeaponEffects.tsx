@@ -7,6 +7,7 @@ import { game } from "~/stores/GameStore";
 import { runtime } from "~/stores/RuntimeStore";
 import type { Burst } from "~/types/Burst";
 import type { Tracer } from "~/types/Tracer";
+import { ShellCasings } from "./ShellCasings";
 
 const TracerEffect = ({ tracer }: { tracer: Tracer }) => {
     const mesh = useRef<THREE.Mesh>(null);
@@ -110,14 +111,17 @@ export const WeaponEffects = observer(() => {
     });
 
     return (
-        <group key={effectRevision}>
-            <MuzzleFlash />
-            {runtime.tracers.map((tracer) => (
-                <TracerEffect key={tracer.id} tracer={tracer} />
-            ))}
-            {runtime.bursts.map((burst) => (
-                <BurstEffect key={burst.id} burst={burst} />
-            ))}
-        </group>
+        <>
+            <ShellCasings />
+            <group key={effectRevision}>
+                <MuzzleFlash />
+                {runtime.tracers.map((tracer) => (
+                    <TracerEffect key={tracer.id} tracer={tracer} />
+                ))}
+                {runtime.bursts.map((burst) => (
+                    <BurstEffect key={burst.id} burst={burst} />
+                ))}
+            </group>
+        </>
     );
 });
