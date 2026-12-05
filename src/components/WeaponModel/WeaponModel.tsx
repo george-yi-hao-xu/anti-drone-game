@@ -7,7 +7,7 @@ import { hud } from "~/stores/HudStore";
 import { runtime } from "~/stores/RuntimeStore";
 import { getReloadHandTravel } from "./reloadAnimation";
 
-const RECOIL_OFFSET = [0.2, -0.8, 0.5] as const;
+const RECOIL_OFFSET = [0.8, -1.8, 1.5] as const;
 const RELOAD_HAND_OFFSET = [-0.04, -0.78, 0.16] as const;
 
 const MetalMaterial = ({ color = "#243541" }: { color?: string }) => (
@@ -129,8 +129,11 @@ const Arms = ({ leftArm }: { leftArm: RefObject<THREE.Group | null> }) => (
 
 export const WeaponModel = () => {
     const camera = useThree((state) => state.camera);
+    // 整个第一人称武器模型的根节点，视觉位移和旋转都施加在这里。
     const weapon = useRef<THREE.Group>(null);
+    // 左手单独保存引用，以便换弹时独立移动而不影响整把枪。
     const leftArm = useRef<THREE.Group>(null);
+    // 复用同一个 Vector3，避免在每一帧中创建临时对象。
     const localPosition = useMemo(() => new THREE.Vector3(), []);
 
     useFrame(() => {
@@ -138,27 +141,37 @@ export const WeaponModel = () => {
             return;
         }
 
+        // 暂停时仍显示武器，简报和结算画面则隐藏武器。
         weapon.current.visible = game.phase === "playing" || game.phase === "paused";
+
+        // 根据瞄准进度，取得腰射位置和机瞄位置之间的当前基础位置。
         const viewPosition = getWeaponViewPosition(runtime.aimProgress);
 
+        // recoil 开火时增大并逐帧衰减，乘以各轴偏移后形成视觉后坐力。
         localPosition.set(
             viewPosition[0] + runtime.recoil * RECOIL_OFFSET[0],
             viewPosition[1] + runtime.recoil * RECOIL_OFFSET[1],
             viewPosition[2] + runtime.recoil * RECOIL_OFFSET[2],
         );
+
+        // 将相机局部坐标中的持枪位置旋转并平移到世界坐标。
         weapon.current.position
             .copy(localPosition)
             .applyQuaternion(camera.quaternion)
             .add(camera.position);
+
+        // 枪支复制镜头方向，方向关系是 camera -> weapon。
         weapon.current.quaternion.copy(camera.quaternion);
 
         if (leftArm.current) {
+            // 根据换弹时间计算手部行程，换弹结束后该值会回到 0。
             const handDropProgress = getReloadHandTravel(
                 runtime.elapsed,
                 runtime.reloadEnd,
                 MISSION.reloadSeconds,
                 hud.reloading,
             );
+            // 左手离开护木去操作弹匣，然后按同一路径返回原位。
             leftArm.current.position.set(
                 RELOAD_HAND_OFFSET[0] * handDropProgress,
                 RELOAD_HAND_OFFSET[1] * handDropProgress,
