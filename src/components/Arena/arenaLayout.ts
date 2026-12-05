@@ -1,4 +1,8 @@
-import { BUNKER_FLOOR_Y, BUNKER_OPENING_RADIUS } from "./arenaTerrain";
+import {
+    BUNKER_FLOOR_Y,
+    BUNKER_OPENING_RADIUS,
+    BUNKER_SIDES,
+} from "./arenaTerrain";
 
 export interface PositionPanelConfig {
     position: readonly [number, number, number];
@@ -6,9 +10,10 @@ export interface PositionPanelConfig {
     label: string;
 }
 
-const NUM_MARK = 8;
+const NUM_MARK = BUNKER_SIDES;
 
-export const BEARING_PANEL_RADIUS = BUNKER_OPENING_RADIUS - 0.01;
+export const BEARING_PANEL_RADIUS =
+    BUNKER_OPENING_RADIUS * Math.cos(Math.PI / BUNKER_SIDES) - 0.01;
 export const BEARING_PANEL_BASE_Y = BUNKER_FLOOR_Y + 0.3;
 
 const panelRotationTowardOrigin = (x: number, z: number) => Math.atan2(-x, -z);

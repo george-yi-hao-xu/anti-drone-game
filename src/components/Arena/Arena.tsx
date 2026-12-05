@@ -16,6 +16,9 @@ import {
     BUNKER_RIM_BEVEL,
     BUNKER_RIM_HEIGHT,
     BUNKER_RIM_OUTER_RADIUS,
+    BUNKER_ROTATION_Y,
+    BUNKER_SIDES,
+    getBunkerBoundaryRadius,
     getTerrainHeight,
 } from "./arenaTerrain";
 
@@ -72,8 +75,28 @@ const Terrain = ({ texture }: { texture: THREE.Texture }) => {
         const positions = terrainGeometry.getAttribute("position");
 
         for (let index = 0; index < positions.count; index += 1) {
-            const x = positions.getX(index);
-            const z = -positions.getY(index);
+            const originalX = positions.getX(index);
+            const originalY = positions.getY(index);
+            const originalRadius = Math.hypot(originalX, originalY);
+            const originalZ = -originalY;
+            const radialProgress =
+                (originalRadius - BUNKER_RIM_OUTER_RADIUS) /
+                (ARENA_GROUND_RADIUS - BUNKER_RIM_OUTER_RADIUS);
+            const bunkerBoundaryRadius = getBunkerBoundaryRadius(
+                BUNKER_RIM_OUTER_RADIUS,
+                originalX,
+                originalZ,
+            );
+            const radius =
+                bunkerBoundaryRadius +
+                radialProgress *
+                    (ARENA_GROUND_RADIUS - bunkerBoundaryRadius);
+            const scale = radius / originalRadius;
+            const x = originalX * scale;
+            const z = originalZ * scale;
+
+            positions.setX(index, x);
+            positions.setY(index, -z);
             positions.setZ(index, getTerrainHeight(x, z));
         }
 
@@ -116,7 +139,7 @@ const BunkerRim = ({ texture }: { texture: THREE.Texture }) => {
                     ),
                     new THREE.Vector2(BUNKER_RIM_OUTER_RADIUS, 0),
                 ],
-                96,
+                BUNKER_SIDES,
             ),
         [],
     );
@@ -124,13 +147,19 @@ const BunkerRim = ({ texture }: { texture: THREE.Texture }) => {
     useEffect(() => () => geometry.dispose(), [geometry]);
 
     return (
-        <mesh castShadow receiveShadow geometry={geometry}>
+        <mesh
+            castShadow
+            receiveShadow
+            geometry={geometry}
+            rotation={[0, BUNKER_ROTATION_Y, 0]}
+        >
             <meshStandardMaterial
                 map={texture}
                 color="#747b78"
                 roughness={0.9}
                 metalness={0}
                 side={THREE.DoubleSide}
+                flatShading
             />
         </mesh>
     );
@@ -176,21 +205,7 @@ const NumericPositionPanel = ({ position, rotationY, label }: PositionPanelConfi
     const panelHeight = panelWidth / 2;
     const centerY = 0 + 0.2;
     const geometry = useMemo(() => {
-        const curvedPlane = new THREE.PlaneGeometry(panelWidth, panelHeight, 12, 1);
-        const positions = curvedPlane.getAttribute("position");
-
-        for (let index = 0; index < positions.count; index += 1) {
-            const x = positions.getX(index);
-            positions.setZ(
-                index,
-                BEARING_PANEL_RADIUS -
-                    Math.sqrt(BEARING_PANEL_RADIUS ** 2 - x ** 2),
-            );
-        }
-
-        positions.needsUpdate = true;
-        curvedPlane.computeVertexNormals();
-        return curvedPlane;
+        return new THREE.PlaneGeometry(panelWidth, panelHeight);
     }, []);
 
     useEffect(() => () => geometry.dispose(), [geometry]);
@@ -225,13 +240,14 @@ export const Arena = () => {
                 castShadow
                 receiveShadow
                 position={[0, BUNKER_FLOOR_Y / 2, 0]}
+                rotation={[0, BUNKER_ROTATION_Y, 0]}
             >
                 <cylinderGeometry
                     args={[
                         BUNKER_OPENING_RADIUS,
                         BUNKER_OPENING_RADIUS,
                         Math.abs(BUNKER_FLOOR_Y),
-                        96,
+                        BUNKER_SIDES,
                         1,
                         true,
                     ]}
@@ -242,12 +258,22 @@ export const Arena = () => {
                     roughness={0.94}
                     metalness={0}
                     side={THREE.DoubleSide}
+                    flatShading
                 />
             </mesh>
 
-            <mesh receiveShadow position={[0, BUNKER_FLOOR_Y - 0.1, 0]}>
+            <mesh
+                receiveShadow
+                position={[0, BUNKER_FLOOR_Y - 0.1, 0]}
+                rotation={[0, BUNKER_ROTATION_Y, 0]}
+            >
                 <cylinderGeometry
-                    args={[BUNKER_OPENING_RADIUS, BUNKER_OPENING_RADIUS, 0.2, 96]}
+                    args={[
+                        BUNKER_OPENING_RADIUS,
+                        BUNKER_OPENING_RADIUS,
+                        0.2,
+                        BUNKER_SIDES,
+                    ]}
                 />
                 <meshStandardMaterial
                     map={textures.concreteFloor}

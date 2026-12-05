@@ -6,6 +6,8 @@ import {
     BUNKER_RIM_BEVEL,
     BUNKER_RIM_HEIGHT,
     BUNKER_RIM_OUTER_RADIUS,
+    BUNKER_SIDES,
+    getBunkerBoundaryRadius,
     getTerrainHeight,
     TERRAIN_MAX_ELEVATION,
 } from "./arenaTerrain";
@@ -18,15 +20,39 @@ describe("arena terrain layout", () => {
     });
 
     it("keeps the bunker rim level", () => {
-        for (let index = 0; index < 16; index += 1) {
-            const angle = (index / 16) * Math.PI * 2;
+        for (let index = 0; index < BUNKER_SIDES * 4; index += 1) {
+            const angle = (index / (BUNKER_SIDES * 4)) * Math.PI * 2;
+            const boundaryRadius = getBunkerBoundaryRadius(
+                BUNKER_RIM_OUTER_RADIUS,
+                Math.sin(angle),
+                -Math.cos(angle),
+            );
             expect(
                 getTerrainHeight(
-                    Math.cos(angle) * BUNKER_RIM_OUTER_RADIUS,
-                    Math.sin(angle) * BUNKER_RIM_OUTER_RADIUS,
+                    Math.sin(angle) * boundaryRadius,
+                    -Math.cos(angle) * boundaryRadius,
                 ),
             ).toBe(0);
         }
+    });
+
+    it("keeps the octagon corners within the configured outer radius", () => {
+        const faceRadius = getBunkerBoundaryRadius(
+            BUNKER_RIM_OUTER_RADIUS,
+            0,
+            -1,
+        );
+        const cornerAngle = Math.PI / BUNKER_SIDES;
+        const cornerRadius = getBunkerBoundaryRadius(
+            BUNKER_RIM_OUTER_RADIUS,
+            Math.sin(cornerAngle),
+            -Math.cos(cornerAngle),
+        );
+
+        expect(faceRadius).toBeCloseTo(
+            BUNKER_RIM_OUTER_RADIUS * Math.cos(Math.PI / BUNKER_SIDES),
+        );
+        expect(cornerRadius).toBeCloseTo(BUNKER_RIM_OUTER_RADIUS);
     });
 
     it("keeps the raised rim below eye level with a valid beveled top", () => {
