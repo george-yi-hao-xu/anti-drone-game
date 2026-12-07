@@ -8,26 +8,22 @@ import {
 import { BUNKER_FLOOR_Y, BUNKER_OPENING_RADIUS } from "./arenaTerrain";
 
 describe("arena panel layout", () => {
-    it("formats twelve clockwise numeric bearings", () => {
+    it("formats eight clockwise numeric bearings", () => {
         expect(BEARING_PANELS.map((panel) => panel.label)).toEqual([
             "000",
-            "030",
-            "060",
+            "045",
             "090",
-            "120",
-            "150",
+            "135",
             "180",
-            "210",
-            "240",
+            "225",
             "270",
-            "300",
-            "330",
+            "315",
         ]);
-        expect(formatBearingLabel(1)).toBe("030");
+        expect(formatBearingLabel(1)).toBe("045");
     });
 
     it("mounts every bearing panel inside the bunker wall", () => {
-        expect(BEARING_PANELS).toHaveLength(12);
+        expect(BEARING_PANELS).toHaveLength(8);
         expect(BEARING_PANEL_RADIUS).toBeLessThan(BUNKER_OPENING_RADIUS);
         expect(BEARING_PANEL_BASE_Y).toBeGreaterThan(BUNKER_FLOOR_Y);
 

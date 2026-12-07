@@ -1,8 +1,10 @@
 import gunfireUrl from "~/resources/sound/gunfire-cs-style.wav";
 
+const POOL_SIZE = 6
+
 const shotsPool = typeof Audio === "undefined"
     ? []
-    : Array.from({ length: 4 }, () => {
+    : Array.from({ length: POOL_SIZE }, () => {
         const shotAudio = new Audio(gunfireUrl);
         shotAudio.preload = "auto";
         shotAudio.volume = 0.2;
