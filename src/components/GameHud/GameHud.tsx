@@ -5,6 +5,7 @@ import { GameRadar } from "~/components/GameRadar/GameRadar";
 import { game } from "~/stores/GameStore";
 import { hud } from "~/stores/HudStore";
 import { runtime } from "~/stores/RuntimeStore";
+import { MobileFireButton } from "./MobileFireButton";
 import "./GameHud.scss";
 
 const LOW_AMMO_THRESHOLD = 5;
@@ -107,6 +108,8 @@ export const GameHud = observer(() => {
             )}
 
             <GameRadar />
+
+            <MobileFireButton />
 
             <section
                 className={`hud-ammo${hud.reloading ? " hud-ammo--reloading" : ""}`}

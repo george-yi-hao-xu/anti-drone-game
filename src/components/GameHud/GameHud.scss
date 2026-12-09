@@ -321,10 +321,11 @@
     }
 
     .hud-ammo {
-        right: tokens.$space-md;
-        bottom: tokens.$space-md;
+        right: max(tokens.$space-md, env(safe-area-inset-right));
+        bottom: max(tokens.$space-md, env(safe-area-inset-bottom));
         width: 190px;
     }
+
 }
 
 @media (max-width: tokens.$breakpoint-hud-small) {

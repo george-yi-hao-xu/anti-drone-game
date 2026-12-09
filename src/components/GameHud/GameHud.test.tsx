@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { game } from "~/stores/GameStore";
 import { hud } from "~/stores/HudStore";
+import { runtime } from "~/stores/RuntimeStore";
 import { GameHud } from "./GameHud";
 
 afterEach(() => {
@@ -51,6 +52,52 @@ describe("GameHud", () => {
 
         expect(screen.getByLabelText("Semi-automatic fire mode").children).toHaveLength(1);
         expect(screen.queryByLabelText("Automatic fire mode")).toBeNull();
+    });
+
+    it("queues a shot and holds automatic fire until release", () => {
+        game.start();
+        const parentPointerDown = vi.fn();
+        render(
+            <div onPointerDown={parentPointerDown}>
+                <GameHud />
+            </div>,
+        );
+
+        const fireButton = screen.getByRole("button", { name: "Fire weapon" });
+        fireEvent.pointerDown(fireButton, { isPrimary: true, pointerId: 1 });
+
+        expect(runtime.fireQueued).toBe(true);
+        expect(runtime.fireHeld).toBe(true);
+        expect(parentPointerDown).not.toHaveBeenCalled();
+
+        fireEvent.pointerUp(fireButton, { isPrimary: true, pointerId: 1 });
+        expect(runtime.fireHeld).toBe(false);
+
+        fireEvent.pointerDown(fireButton, { isPrimary: true, pointerId: 2 });
+        fireEvent.pointerCancel(fireButton, { isPrimary: true, pointerId: 2 });
+        expect(runtime.fireHeld).toBe(false);
+
+        fireEvent.pointerDown(fireButton, { isPrimary: true, pointerId: 3 });
+        fireEvent.pointerUp(window, { isPrimary: true, pointerId: 3 });
+        expect(runtime.fireHeld).toBe(false);
+
+        fireEvent.pointerDown(fireButton, { isPrimary: true, pointerId: 4 });
+        fireEvent.touchEnd(window);
+        expect(runtime.fireHeld).toBe(false);
+    });
+
+    it("queues one semi-automatic shot without holding fire", () => {
+        game.start();
+        hud.setFireMode("SEMI");
+        render(<GameHud />);
+
+        fireEvent.pointerDown(screen.getByRole("button", { name: "Fire weapon" }), {
+            isPrimary: true,
+            pointerId: 1,
+        });
+
+        expect(runtime.fireQueued).toBe(true);
+        expect(runtime.fireHeld).toBe(false);
     });
 
     it("remains visible while a debug mission is frozen", () => {

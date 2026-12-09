@@ -1,0 +1,63 @@
+@use "~/global" as tokens;
+
+.mobile-fire-button {
+    display: none;
+}
+
+@media (max-width: tokens.$breakpoint-compact) {
+    .mobile-fire-button {
+        position: absolute;
+        right: max(tokens.$space-md, env(safe-area-inset-right));
+        bottom: calc(max(tokens.$space-md, env(safe-area-inset-bottom)) + 126px);
+        display: grid;
+        width: 76px;
+        height: 76px;
+        place-items: center;
+        border: 2px solid rgba(tokens.$color-danger, 0.82);
+        border-radius: tokens.$radius-round;
+        color: tokens.$color-text-primary;
+        background:
+            radial-gradient(circle, rgba(tokens.$color-danger, 0.34) 0 44%, transparent 46%),
+            rgba(3, 13, 24, 0.64);
+        box-shadow:
+            inset 0 0 0 5px rgba(tokens.$color-danger, 0.12),
+            0 0 18px rgba(tokens.$color-danger, 0.28);
+        cursor: pointer;
+        pointer-events: auto;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-fire-button span {
+        pointer-events: none;
+        user-select: none;
+        -webkit-user-select: none;
+        font-size: 0.76rem;
+        font-weight: tokens.$font-weight-bold;
+        letter-spacing: tokens.$tracking-label;
+        text-transform: uppercase;
+    }
+
+    .mobile-fire-button:active {
+        background:
+            radial-gradient(circle, rgba(tokens.$color-danger, 0.62) 0 44%, transparent 46%),
+            rgba(3, 13, 24, 0.78);
+        box-shadow:
+            inset 0 0 0 6px rgba(tokens.$color-danger, 0.22),
+            0 0 24px rgba(tokens.$color-danger, 0.48);
+        transform: scale(0.94);
+    }
+
+    .mobile-fire-button:focus-visible {
+        outline: tokens.$outline-focus;
+        outline-offset: 3px;
+    }
+
+    .mobile-fire-button:disabled {
+        cursor: default;
+        opacity: 0.42;
+    }
+}
