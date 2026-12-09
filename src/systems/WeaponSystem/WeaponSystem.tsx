@@ -6,7 +6,7 @@ import { game } from "~/stores/GameStore";
 import { hud } from "~/stores/HudStore";
 import { runtime } from "~/stores/RuntimeStore";
 import { findHitDrone, getShotDirection } from "./weaponLogic";
-import { playGunfireSound } from "./gunfireAudio";
+import { playGunfireSound } from "./gunfireWebAudio";
 import { playReloadSound } from "./reloadAudio";
 
 const MAX_TRACER_DISTANCE = 180;

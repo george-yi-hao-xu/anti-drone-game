@@ -2,6 +2,7 @@ import { useEffect, type PointerEvent as ReactPointerEvent } from "react";
 import { game } from "~/stores/GameStore";
 import { hud } from "~/stores/HudStore";
 import { runtime } from "~/stores/RuntimeStore";
+import { prepareGunfireAudio } from "~/systems/WeaponSystem/gunfireWebAudio";
 import "./MobileFireButton.scss";
 
 export const MobileFireButton = () => {
@@ -46,6 +47,7 @@ export const MobileFireButton = () => {
         }
 
         event.currentTarget.setPointerCapture?.(event.pointerId);
+        prepareGunfireAudio();
         runtime.requestFire();
         runtime.setFireHeld(hud.fireMode === "AUTO");
     };
