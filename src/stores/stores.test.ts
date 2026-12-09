@@ -124,6 +124,23 @@ describe("HUD state", () => {
         expect(hud.fireMode).toBe("AUTO");
     });
 
+    it("queues and clears fire input", () => {
+        const { runtime } = createStores();
+
+        runtime.requestFire();
+        runtime.setFireHeld(true);
+
+        expect(runtime.consumeFireRequest()).toBe(true);
+        expect(runtime.consumeFireRequest()).toBe(false);
+        expect(runtime.fireHeld).toBe(true);
+
+        runtime.requestFire();
+        runtime.clearFireInput();
+
+        expect(runtime.fireHeld).toBe(false);
+        expect(runtime.consumeFireRequest()).toBe(false);
+    });
+
     it("smoothly enters and leaves aim mode", () => {
         const { runtime } = createStores();
 

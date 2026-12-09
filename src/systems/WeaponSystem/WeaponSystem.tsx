@@ -36,6 +36,7 @@ function fire(camera: THREE.Camera) {
     if (
         game.phase !== "playing" ||
         hud.reloading ||
+        // control fire rate
         runtime.elapsed - runtime.lastShot < MISSION.fireInterval
     ) {
         return;
@@ -108,7 +109,7 @@ export const WeaponSystem = () => {
             if (hud.fireMode === "AUTO") {
                 runtime.setFireHeld(true);
             }
-            fire(camera);
+            runtime.requestFire();
         };
 
         const handleMouseUp = (event: MouseEvent) => {
@@ -121,7 +122,7 @@ export const WeaponSystem = () => {
         };
 
         const stopInteractions = () => {
-            runtime.setFireHeld(false);
+            runtime.clearFireInput();
             runtime.setAiming(false);
         };
 
@@ -168,7 +169,8 @@ export const WeaponSystem = () => {
             completeReload();
         }
 
-        if (runtime.fireHeld && hud.fireMode === "AUTO") {
+        const fireRequested = runtime.consumeFireRequest();
+        if (fireRequested || (runtime.fireHeld && hud.fireMode === "AUTO")) {
             fire(camera);
         }
     });

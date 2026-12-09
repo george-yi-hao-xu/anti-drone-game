@@ -67,6 +67,7 @@ export class RuntimeStore {
     yaw = 0;
     pitch = INITIAL_VIEW_PITCH;
     fireHeld = false;
+    fireQueued = false;
     aiming = false;
     aimProgress = 0;
     reloadEnd = 0;
@@ -96,6 +97,7 @@ export class RuntimeStore {
         this.yaw = 0;
         this.pitch = INITIAL_VIEW_PITCH;
         this.fireHeld = false;
+        this.fireQueued = false;
         this.aiming = false;
         this.aimProgress = 0;
         this.reloadEnd = 0;
@@ -118,6 +120,21 @@ export class RuntimeStore {
 
     setFireHeld(held: boolean) {
         this.fireHeld = held;
+    }
+
+    requestFire() {
+        this.fireQueued = true;
+    }
+
+    consumeFireRequest() {
+        const requested = this.fireQueued;
+        this.fireQueued = false;
+        return requested;
+    }
+
+    clearFireInput() {
+        this.fireHeld = false;
+        this.fireQueued = false;
     }
 
     setAiming(aiming: boolean) {
@@ -143,7 +160,7 @@ export class RuntimeStore {
     }
 
     beginReload() {
-        this.fireHeld = false;
+        this.clearFireInput();
         this.aiming = false;
         this.reloadEnd = this.elapsed + MISSION.reloadSeconds;
     }
