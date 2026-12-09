@@ -296,7 +296,7 @@
     background: tokens.$color-warning;
 }
 
-@media (max-width: tokens.$breakpoint-compact) {
+@media (max-width: tokens.$breakpoint-compact), (hover: none) and (pointer: coarse) {
     .game-hud__timer,
     .game-hud__top-right {
         top: tokens.$space-md;

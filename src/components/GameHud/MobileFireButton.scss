@@ -4,7 +4,7 @@
     display: none;
 }
 
-@media (max-width: tokens.$breakpoint-compact) {
+@media (max-width: tokens.$breakpoint-compact), (hover: none) and (pointer: coarse) {
     .mobile-fire-button {
         position: absolute;
         right: max(tokens.$space-md, env(safe-area-inset-right));
