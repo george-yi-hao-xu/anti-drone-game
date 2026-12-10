@@ -3,6 +3,7 @@ import { game } from "~/stores/GameStore";
 import { hud } from "~/stores/HudStore";
 import { runtime } from "~/stores/RuntimeStore";
 import { prepareGunfireAudio } from "~/systems/WeaponSystem/gunfireWebAudio";
+import { RifleIcon } from "./RifleIcon";
 import "./MobileFireButton.scss";
 
 export const MobileFireButton = () => {
@@ -83,7 +84,7 @@ export const MobileFireButton = () => {
             onLostPointerCapture={stopFiring}
             onContextMenu={(event) => event.preventDefault()}
         >
-            <span aria-hidden="true">Fire</span>
+            <RifleIcon />
         </button>
     );
 };

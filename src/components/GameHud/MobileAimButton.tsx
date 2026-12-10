@@ -1,3 +1,4 @@
+import { Crosshair } from "lucide-react";
 import { observer } from "mobx-react-lite";
 import type { MouseEvent as ReactMouseEvent } from "react";
 import { game } from "~/stores/GameStore";
@@ -27,7 +28,7 @@ export const MobileAimButton = observer(() => {
             onClick={toggleAim}
             onContextMenu={(event) => event.preventDefault()}
         >
-            <span aria-hidden="true">Aim</span>
+            <Crosshair aria-hidden="true" strokeWidth={2.2} />
         </button>
     );
 });

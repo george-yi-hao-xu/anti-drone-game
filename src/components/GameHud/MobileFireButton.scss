@@ -14,15 +14,11 @@
         width: 76px;
         height: 76px;
         place-items: center;
-        border: 2px solid rgba(tokens.$color-danger, 0.82);
+        border: 2px solid #d8dce1;
         border-radius: tokens.$radius-round;
-        color: tokens.$color-text-primary;
-        background:
-            radial-gradient(circle, rgba(tokens.$color-danger, 0.34) 0 44%, transparent 46%),
-            rgba(3, 13, 24, 0.64);
-        box-shadow:
-            inset 0 0 0 5px rgba(tokens.$color-danger, 0.12),
-            0 0 18px rgba(tokens.$color-danger, 0.28);
+        color: #fff;
+        background: #aeb4bc;
+        opacity: 0.9;
         cursor: pointer;
         pointer-events: auto;
         touch-action: none;
@@ -32,23 +28,17 @@
         -webkit-tap-highlight-color: transparent;
     }
 
-    .mobile-fire-button span {
+    .mobile-fire-button svg {
+        width: 72px;
+        height: 36px;
+        color: #fff;
         pointer-events: none;
-        user-select: none;
-        -webkit-user-select: none;
-        font-size: 0.76rem;
-        font-weight: tokens.$font-weight-bold;
-        letter-spacing: tokens.$tracking-label;
-        text-transform: uppercase;
+        transform: scaleX(-1);
     }
 
     .mobile-fire-button:active {
-        background:
-            radial-gradient(circle, rgba(tokens.$color-danger, 0.62) 0 44%, transparent 46%),
-            rgba(3, 13, 24, 0.78);
-        box-shadow:
-            inset 0 0 0 6px rgba(tokens.$color-danger, 0.22),
-            0 0 24px rgba(tokens.$color-danger, 0.48);
+        background: #bcc1c8;
+        opacity: 0.96;
         transform: scale(0.94);
     }
 
