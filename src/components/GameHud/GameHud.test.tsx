@@ -2,10 +2,15 @@
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { MISSION } from "~/constants";
 import { game } from "~/stores/GameStore";
 import { hud } from "~/stores/HudStore";
 import { runtime } from "~/stores/RuntimeStore";
 import { GameHud } from "./GameHud";
+
+vi.mock("~/systems/WeaponSystem/reloadAudio", () => ({
+    playReloadSound: vi.fn(),
+}));
 
 class MockPointerEvent extends MouseEvent {
     readonly pointerId: number;
@@ -126,6 +131,50 @@ describe("GameHud", () => {
         fireEvent.click(aimButton);
         expect(runtime.aiming).toBe(false);
         expect(aimButton.getAttribute("aria-pressed")).toBe("false");
+    });
+
+    it("reloads from the mobile ammo control without bubbling", () => {
+        game.start();
+        hud.setAmmo(10, 60);
+        runtime.setFireHeld(true);
+        runtime.setAiming(true);
+        const parentClick = vi.fn();
+        const { rerender } = render(
+            <div onClick={parentClick}>
+                <GameHud />
+            </div>,
+        );
+
+        const getReloadButton = () =>
+            screen.getByRole("button", { name: "Reload weapon" }) as HTMLButtonElement;
+        const reloadButton = getReloadButton();
+
+        expect(reloadButton.disabled).toBe(false);
+        expect(screen.getByLabelText("Ammunition").contains(reloadButton)).toBe(true);
+
+        fireEvent.click(reloadButton);
+
+        expect(parentClick).not.toHaveBeenCalled();
+        expect(hud.reloading).toBe(true);
+        expect(hud.message).toBe("RELOADING");
+        expect(runtime.fireHeld).toBe(false);
+        expect(runtime.aiming).toBe(false);
+        expect(runtime.reloadEnd).toBe(runtime.elapsed + MISSION.reloadSeconds);
+        expect(getReloadButton().disabled).toBe(true);
+
+        hud.setReloading(false);
+        hud.setAmmo(MISSION.magazineSize, 60);
+        rerender(<GameHud />);
+        expect(getReloadButton().disabled).toBe(true);
+
+        hud.setAmmo(10, 0);
+        rerender(<GameHud />);
+        expect(getReloadButton().disabled).toBe(true);
+
+        hud.setAmmo(10, 60);
+        game.pause();
+        rerender(<GameHud />);
+        expect(getReloadButton().disabled).toBe(true);
     });
 
     it("exits mobile aim mode when paused, reloading, or the mission ends", () => {

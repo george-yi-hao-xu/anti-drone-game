@@ -7,6 +7,7 @@ import { hud } from "~/stores/HudStore";
 import { runtime } from "~/stores/RuntimeStore";
 import { MobileAimButton } from "./MobileAimButton";
 import { MobileFireButton } from "./MobileFireButton";
+import { MobileReloadButton } from "./MobileReloadButton";
 import { MobileViewSurface } from "./MobileViewSurface";
 import "./GameHud.scss";
 
@@ -120,6 +121,7 @@ export const GameHud = observer(() => {
                 className={`hud-ammo${hud.reloading ? " hud-ammo--reloading" : ""}`}
                 aria-label="Ammunition"
             >
+                <MobileReloadButton />
                 <div className="hud-ammo__header">
                     <span className="hud-label">Ammunition</span>
                     <div

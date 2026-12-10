@@ -7,25 +7,9 @@ import { hud } from "~/stores/HudStore";
 import { runtime } from "~/stores/RuntimeStore";
 import { findHitDrone, getShotDirection } from "./weaponLogic";
 import { playGunfireSound } from "./gunfireWebAudio";
-import { playReloadSound } from "./reloadAudio";
+import { requestReload } from "./weaponActions";
 
 const MAX_TRACER_DISTANCE = 180;
-
-function beginReload() {
-    if (
-        game.phase !== "playing" ||
-        hud.reloading ||
-        hud.ammo >= MISSION.magazineSize ||
-        hud.reserve <= 0
-    ) {
-        return;
-    }
-
-    hud.setReloading(true);
-    hud.setMessage("RELOADING");
-    runtime.beginReload();
-    playReloadSound();
-}
 
 function completeReload() {
     hud.completeReload();
@@ -43,7 +27,7 @@ function fire(camera: THREE.Camera) {
     }
 
     if (!hud.consumeRound()) {
-        beginReload();
+        requestReload();
         return;
     }
 
@@ -78,7 +62,7 @@ function fire(camera: THREE.Camera) {
     }
 
     if (hud.ammo === 0) {
-        beginReload();
+        requestReload();
     }
 }
 
@@ -140,7 +124,7 @@ export const WeaponSystem = () => {
             }
 
             if (event.code === "KeyR") {
-                beginReload();
+                requestReload();
             }
 
             if (event.code === "KeyB" && !event.repeat) {
