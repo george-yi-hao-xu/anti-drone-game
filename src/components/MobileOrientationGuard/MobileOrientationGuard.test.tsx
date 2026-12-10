@@ -43,7 +43,7 @@ describe("MobileOrientationGuard", () => {
         render(<MobileOrientationGuard />);
 
         expect(screen.getByRole("dialog", { name: "Rotate your device" })).toBeTruthy();
-        fireEvent.click(screen.getByRole("button", { name: "Close" }));
+        fireEvent.click(screen.getByRole("button", { name: "Continue with portrait" }));
         expect(screen.queryByRole("dialog")).toBeNull();
     });
 
@@ -75,7 +75,7 @@ describe("MobileOrientationGuard", () => {
     it("shows the guard again after a dismissed device returns to portrait", () => {
         const setPortrait = installMatchMedia(true);
         render(<MobileOrientationGuard />);
-        fireEvent.click(screen.getByRole("button", { name: "Close" }));
+        fireEvent.click(screen.getByRole("button", { name: "Continue with portrait" }));
 
         act(() => setPortrait(false));
         act(() => setPortrait(true));

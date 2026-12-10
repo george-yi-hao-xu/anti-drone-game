@@ -1,11 +1,28 @@
 // @vitest-environment jsdom
 
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { game } from "~/stores/GameStore";
 import { hud } from "~/stores/HudStore";
 import { runtime } from "~/stores/RuntimeStore";
 import { GameHud } from "./GameHud";
+
+class MockPointerEvent extends MouseEvent {
+    readonly pointerId: number;
+    readonly pointerType: string;
+    readonly isPrimary: boolean;
+
+    constructor(type: string, init: PointerEventInit = {}) {
+        super(type, init);
+        this.pointerId = init.pointerId ?? 0;
+        this.pointerType = init.pointerType ?? "";
+        this.isPrimary = init.isPrimary ?? false;
+    }
+}
+
+beforeAll(() => vi.stubGlobal("PointerEvent", MockPointerEvent));
+
+afterAll(() => vi.unstubAllGlobals());
 
 afterEach(() => {
     cleanup();
@@ -64,26 +81,128 @@ describe("GameHud", () => {
         );
 
         const fireButton = screen.getByRole("button", { name: "Fire weapon" });
-        fireEvent.pointerDown(fireButton, { isPrimary: true, pointerId: 1 });
+        fireEvent.pointerDown(fireButton, { isPrimary: true, pointerId: 1, pointerType: "touch" });
 
         expect(runtime.fireQueued).toBe(true);
         expect(runtime.fireHeld).toBe(true);
         expect(parentPointerDown).not.toHaveBeenCalled();
 
-        fireEvent.pointerUp(fireButton, { isPrimary: true, pointerId: 1 });
+        fireEvent.pointerUp(fireButton, { isPrimary: true, pointerId: 1, pointerType: "touch" });
         expect(runtime.fireHeld).toBe(false);
 
-        fireEvent.pointerDown(fireButton, { isPrimary: true, pointerId: 2 });
-        fireEvent.pointerCancel(fireButton, { isPrimary: true, pointerId: 2 });
+        fireEvent.pointerDown(fireButton, { isPrimary: true, pointerId: 2, pointerType: "touch" });
+        fireEvent.pointerCancel(fireButton, { isPrimary: true, pointerId: 2, pointerType: "touch" });
         expect(runtime.fireHeld).toBe(false);
 
-        fireEvent.pointerDown(fireButton, { isPrimary: true, pointerId: 3 });
-        fireEvent.pointerUp(window, { isPrimary: true, pointerId: 3 });
+        fireEvent.pointerDown(fireButton, { isPrimary: true, pointerId: 3, pointerType: "touch" });
+        fireEvent.pointerUp(window, { isPrimary: true, pointerId: 3, pointerType: "touch" });
         expect(runtime.fireHeld).toBe(false);
 
-        fireEvent.pointerDown(fireButton, { isPrimary: true, pointerId: 4 });
-        fireEvent.touchEnd(window);
+        fireEvent.pointerDown(fireButton, { isPrimary: true, pointerId: 4, pointerType: "touch" });
+        fireEvent.pointerUp(window, { isPrimary: false, pointerId: 99, pointerType: "touch" });
+        expect(runtime.fireHeld).toBe(true);
+        fireEvent.pointerUp(window, { isPrimary: true, pointerId: 4, pointerType: "touch" });
         expect(runtime.fireHeld).toBe(false);
+    });
+
+    it("drags anywhere on the mobile view surface while a second touch holds fire", () => {
+        game.start();
+        render(<GameHud />);
+
+        const viewSurface = screen.getByTestId("mobile-view-surface");
+        const fireButton = screen.getByRole("button", { name: "Fire weapon" });
+
+        fireEvent.pointerDown(viewSurface, {
+            clientX: 48,
+            clientY: 56,
+            isPrimary: true,
+            pointerId: 10,
+            pointerType: "touch",
+        });
+        fireEvent.pointerMove(viewSurface, {
+            clientX: 88,
+            clientY: 56,
+            isPrimary: true,
+            pointerId: 10,
+            pointerType: "touch",
+        });
+        expect(runtime.yaw).toBeLessThan(0);
+
+        fireEvent.pointerDown(fireButton, {
+            isPrimary: false,
+            pointerId: 11,
+            pointerType: "touch",
+        });
+        expect(runtime.fireHeld).toBe(true);
+
+        const releasedYaw = runtime.yaw;
+        fireEvent.pointerUp(viewSurface, {
+            isPrimary: true,
+            pointerId: 10,
+            pointerType: "touch",
+        });
+        fireEvent.pointerMove(viewSurface, {
+            clientX: 120,
+            clientY: 56,
+            isPrimary: true,
+            pointerId: 10,
+            pointerType: "touch",
+        });
+        expect(runtime.yaw).toBe(releasedYaw);
+        expect(runtime.fireHeld).toBe(true);
+
+        fireEvent.pointerUp(fireButton, {
+            isPrimary: false,
+            pointerId: 11,
+            pointerType: "touch",
+        });
+        expect(runtime.fireHeld).toBe(false);
+    });
+
+    it("lets a secondary touch drag the screen without stopping fire", () => {
+        game.start();
+        render(<GameHud />);
+
+        const viewSurface = screen.getByTestId("mobile-view-surface");
+        const fireButton = screen.getByRole("button", { name: "Fire weapon" });
+
+        fireEvent.pointerDown(fireButton, {
+            isPrimary: true,
+            pointerId: 20,
+            pointerType: "touch",
+        });
+        const initialPitch = runtime.pitch;
+        fireEvent.pointerDown(viewSurface, {
+            clientX: 56,
+            clientY: 64,
+            isPrimary: false,
+            pointerId: 21,
+            pointerType: "touch",
+        });
+        fireEvent.pointerMove(viewSurface, {
+            clientX: 56,
+            clientY: 24,
+            isPrimary: false,
+            pointerId: 21,
+            pointerType: "touch",
+        });
+
+        expect(runtime.fireHeld).toBe(true);
+        expect(runtime.pitch).toBeGreaterThan(initialPitch);
+
+        fireEvent.pointerUp(fireButton, {
+            isPrimary: true,
+            pointerId: 20,
+            pointerType: "touch",
+        });
+        expect(runtime.fireHeld).toBe(false);
+        expect(runtime.pitch).toBeGreaterThan(initialPitch);
+
+        fireEvent.pointerCancel(viewSurface, {
+            isPrimary: false,
+            pointerId: 21,
+            pointerType: "touch",
+        });
     });
 
     it("queues one semi-automatic shot without holding fire", () => {

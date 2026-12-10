@@ -1,4 +1,4 @@
-import { useEffect, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
 import { game } from "~/stores/GameStore";
 import { hud } from "~/stores/HudStore";
 import { runtime } from "~/stores/RuntimeStore";
@@ -6,35 +6,48 @@ import { prepareGunfireAudio } from "~/systems/WeaponSystem/gunfireWebAudio";
 import "./MobileFireButton.scss";
 
 export const MobileFireButton = () => {
+    const activePointer = useRef<number | null>(null);
+
     useEffect(() => {
-        const stopHeldFire = () => runtime.setFireHeld(false);
+        const stopHeldFire = (event: PointerEvent) => {
+            if (event.pointerId === activePointer.current) {
+                activePointer.current = null;
+                runtime.setFireHeld(false);
+            }
+        };
+        const clearFire = () => {
+            activePointer.current = null;
+            runtime.clearFireInput();
+        };
         const stopWhenHidden = () => {
             if (document.hidden) {
-                runtime.clearFireInput();
+                clearFire();
             }
         };
 
         window.addEventListener("pointerup", stopHeldFire, true);
         window.addEventListener("pointercancel", stopHeldFire, true);
-        window.addEventListener("touchend", stopHeldFire, true);
-        window.addEventListener("touchcancel", stopHeldFire, true);
-        window.addEventListener("blur", stopHeldFire);
+        window.addEventListener("blur", clearFire);
         document.addEventListener("visibilitychange", stopWhenHidden);
 
         return () => {
             window.removeEventListener("pointerup", stopHeldFire, true);
             window.removeEventListener("pointercancel", stopHeldFire, true);
-            window.removeEventListener("touchend", stopHeldFire, true);
-            window.removeEventListener("touchcancel", stopHeldFire, true);
-            window.removeEventListener("blur", stopHeldFire);
+            window.removeEventListener("blur", clearFire);
             document.removeEventListener("visibilitychange", stopWhenHidden);
+            activePointer.current = null;
             runtime.clearFireInput();
         };
     }, []);
 
     const stopFiring = (event: ReactPointerEvent<HTMLButtonElement>) => {
+        if (event.pointerId !== activePointer.current) {
+            return;
+        }
+
         event.preventDefault();
         event.stopPropagation();
+        activePointer.current = null;
         runtime.setFireHeld(false);
     };
 
@@ -42,10 +55,16 @@ export const MobileFireButton = () => {
         event.preventDefault();
         event.stopPropagation();
 
-        if (event.isPrimary === false || game.phase !== "playing" || hud.reloading) {
+        if (
+            activePointer.current !== null ||
+            game.phase !== "playing" ||
+            hud.reloading ||
+            (event.pointerType === "mouse" && event.button !== 0)
+        ) {
             return;
         }
 
+        activePointer.current = event.pointerId;
         event.currentTarget.setPointerCapture?.(event.pointerId);
         prepareGunfireAudio();
         runtime.requestFire();

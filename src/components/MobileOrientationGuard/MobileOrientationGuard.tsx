@@ -52,12 +52,12 @@ export const MobileOrientationGuard = () => {
         >
             <div className="orientation-guard__icon" aria-hidden="true">
                 <Smartphone />
-                <RotateCw />
+                {/* <RotateCw /> */}
             </div>
             <h1 id="orientation-guard-title">Rotate your device</h1>
             <p>This game is designed for landscape mode.</p>
             <button type="button" onClick={() => setDismissed(true)}>
-                Close
+                Continue with portrait
             </button>
         </div>
     );

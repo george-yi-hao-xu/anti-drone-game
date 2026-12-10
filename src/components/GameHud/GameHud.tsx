@@ -6,6 +6,7 @@ import { game } from "~/stores/GameStore";
 import { hud } from "~/stores/HudStore";
 import { runtime } from "~/stores/RuntimeStore";
 import { MobileFireButton } from "./MobileFireButton";
+import { MobileViewSurface } from "./MobileViewSurface";
 import "./GameHud.scss";
 
 const LOW_AMMO_THRESHOLD = 5;
@@ -109,6 +110,7 @@ export const GameHud = observer(() => {
 
             <GameRadar />
 
+            <MobileViewSurface />
             <MobileFireButton />
 
             <section
