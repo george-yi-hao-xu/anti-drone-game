@@ -8,7 +8,6 @@
     .mobile-fire-button {
         position: absolute;
         z-index: 1;
-        right: max(tokens.$space-md, env(safe-area-inset-right));
         bottom: calc(max(tokens.$space-md, env(safe-area-inset-bottom)) + 126px);
         display: grid;
         width: 76px;
@@ -28,12 +27,27 @@
         -webkit-tap-highlight-color: transparent;
     }
 
+    .mobile-fire-button--right {
+        right: max(48px, env(safe-area-inset-right));
+    }
+
+    .mobile-fire-button--left {
+        left: max(18px, env(safe-area-inset-left));
+        width: 48px;
+        height: 48px;
+    }
+
     .mobile-fire-button svg {
-        width: 72px;
-        height: 36px;
+        width: 45px;
+        height: 30px;
         color: #fff;
         pointer-events: none;
         transform: scaleX(-1);
+    }
+
+    .mobile-fire-button--left svg {
+        width: 30px;
+        height: 30px;
     }
 
     .mobile-fire-button:active {

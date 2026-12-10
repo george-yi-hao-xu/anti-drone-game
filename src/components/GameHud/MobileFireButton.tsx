@@ -6,7 +6,11 @@ import { prepareGunfireAudio } from "~/systems/WeaponSystem/gunfireWebAudio";
 import { RifleIcon } from "./RifleIcon";
 import "./MobileFireButton.scss";
 
-export const MobileFireButton = () => {
+interface MobileFireButtonProps {
+    side?: "left" | "right";
+}
+
+export const MobileFireButton = ({ side = "right" }: MobileFireButtonProps) => {
     const activePointer = useRef<number | null>(null);
 
     useEffect(() => {
@@ -75,8 +79,8 @@ export const MobileFireButton = () => {
     return (
         <button
             type="button"
-            className="mobile-fire-button"
-            aria-label="Fire weapon"
+            className={`mobile-fire-button mobile-fire-button--${side}`}
+            aria-label={side === "left" ? "Fire weapon (left)" : "Fire weapon"}
             disabled={hud.reloading}
             onPointerDown={startFiring}
             onPointerUp={stopFiring}

@@ -80,6 +80,7 @@ describe("GameHud", () => {
             </div>,
         );
 
+        expect(screen.getByRole("button", { name: "Fire weapon (left)" })).toBeTruthy();
         const fireButton = screen.getByRole("button", { name: "Fire weapon" });
         fireEvent.pointerDown(fireButton, { isPrimary: true, pointerId: 1, pointerType: "touch" });
 

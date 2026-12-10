@@ -113,6 +113,7 @@ export const GameHud = observer(() => {
 
             <MobileViewSurface />
             <MobileAimButton />
+            <MobileFireButton side="left" />
             <MobileFireButton />
 
             <section
