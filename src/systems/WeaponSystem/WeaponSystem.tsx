@@ -126,6 +126,12 @@ export const WeaponSystem = () => {
             runtime.setAiming(false);
         };
 
+        const stopWhenHidden = () => {
+            if (document.hidden) {
+                stopInteractions();
+            }
+        };
+
         const preventContextMenu = (event: MouseEvent) => event.preventDefault();
 
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -149,6 +155,7 @@ export const WeaponSystem = () => {
         document.addEventListener("keydown", handleKeyDown);
         canvas.addEventListener("contextmenu", preventContextMenu);
         window.addEventListener("blur", stopInteractions);
+        document.addEventListener("visibilitychange", stopWhenHidden);
 
         return () => {
             document.removeEventListener("mousedown", handleMouseDown);
@@ -157,6 +164,7 @@ export const WeaponSystem = () => {
             document.removeEventListener("keydown", handleKeyDown);
             canvas.removeEventListener("contextmenu", preventContextMenu);
             window.removeEventListener("blur", stopInteractions);
+            document.removeEventListener("visibilitychange", stopWhenHidden);
         };
     }, [camera, canvas]);
 

@@ -1,0 +1,65 @@
+@use "~/global" as tokens;
+
+.mobile-aim-button {
+    display: none;
+}
+
+@media (max-width: tokens.$breakpoint-compact), (hover: none) and (pointer: coarse) {
+    .mobile-aim-button {
+        position: absolute;
+        z-index: 1;
+        right: max(tokens.$space-md, env(safe-area-inset-right));
+        bottom: calc(max(tokens.$space-md, env(safe-area-inset-bottom)) + 216px);
+        display: grid;
+        width: 64px;
+        height: 64px;
+        place-items: center;
+        border: 2px solid rgba(tokens.$color-accent, 0.7);
+        border-radius: tokens.$radius-round;
+        color: tokens.$color-text-primary;
+        background:
+            radial-gradient(circle, rgba(tokens.$color-accent, 0.2) 0 44%, transparent 46%),
+            rgba(3, 13, 24, 0.64);
+        box-shadow:
+            inset 0 0 0 5px rgba(tokens.$color-accent, 0.08),
+            0 0 18px rgba(tokens.$color-accent, 0.18);
+        cursor: pointer;
+        pointer-events: auto;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-aim-button span {
+        pointer-events: none;
+        user-select: none;
+        -webkit-user-select: none;
+        font-size: 0.76rem;
+        font-weight: tokens.$font-weight-bold;
+        letter-spacing: tokens.$tracking-label;
+        text-transform: uppercase;
+    }
+
+    .mobile-aim-button[aria-pressed="true"] {
+        border-color: tokens.$color-accent;
+        background:
+            radial-gradient(circle, rgba(tokens.$color-accent, 0.55) 0 44%, transparent 46%),
+            rgba(3, 13, 24, 0.82);
+        box-shadow:
+            inset 0 0 0 6px rgba(tokens.$color-accent, 0.18),
+            0 0 24px rgba(tokens.$color-accent, 0.48);
+        transform: scale(0.96);
+    }
+
+    .mobile-aim-button:focus-visible {
+        outline: tokens.$outline-focus;
+        outline-offset: 3px;
+    }
+
+    .mobile-aim-button:disabled {
+        cursor: default;
+        opacity: 0.42;
+    }
+}

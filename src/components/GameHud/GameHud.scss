@@ -297,6 +297,13 @@
 }
 
 @media (max-width: tokens.$breakpoint-compact), (hover: none) and (pointer: coarse) {
+    .game-hud {
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
     .game-hud__timer,
     .game-hud__top-right {
         top: tokens.$space-md;

@@ -105,6 +105,60 @@ describe("GameHud", () => {
         expect(runtime.fireHeld).toBe(false);
     });
 
+    it("toggles mobile aim mode without bubbling to the view controls", () => {
+        game.start();
+        const parentClick = vi.fn();
+        render(
+            <div onClick={parentClick}>
+                <GameHud />
+            </div>,
+        );
+
+        const aimButton = screen.getByRole("button", { name: "Toggle aim mode" });
+        expect(aimButton.getAttribute("aria-pressed")).toBe("false");
+
+        fireEvent.click(aimButton);
+        expect(runtime.aiming).toBe(true);
+        expect(aimButton.getAttribute("aria-pressed")).toBe("true");
+        expect(parentClick).not.toHaveBeenCalled();
+
+        fireEvent.click(aimButton);
+        expect(runtime.aiming).toBe(false);
+        expect(aimButton.getAttribute("aria-pressed")).toBe("false");
+    });
+
+    it("exits mobile aim mode when paused, reloading, or the mission ends", () => {
+        game.start();
+        const { rerender } = render(<GameHud />);
+        const getAimButton = () =>
+            screen.getByRole("button", { name: "Toggle aim mode" });
+
+        fireEvent.click(getAimButton());
+        expect(runtime.aiming).toBe(true);
+
+        game.pause();
+        rerender(<GameHud />);
+        expect(runtime.aiming).toBe(false);
+        expect((getAimButton() as HTMLButtonElement).disabled).toBe(true);
+
+        game.resume();
+        hud.setReloading(true);
+        rerender(<GameHud />);
+        expect((getAimButton() as HTMLButtonElement).disabled).toBe(true);
+        fireEvent.click(getAimButton());
+        expect(runtime.aiming).toBe(false);
+
+        hud.setReloading(false);
+        rerender(<GameHud />);
+        fireEvent.click(getAimButton());
+        expect(runtime.aiming).toBe(true);
+
+        game.finish(false);
+        rerender(<GameHud />);
+        expect(runtime.aiming).toBe(false);
+        expect(screen.queryByRole("button", { name: "Toggle aim mode" })).toBeNull();
+    });
+
     it("drags anywhere on the mobile view surface while a second touch holds fire", () => {
         game.start();
         render(<GameHud />);

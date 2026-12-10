@@ -5,6 +5,7 @@ import { GameRadar } from "~/components/GameRadar/GameRadar";
 import { game } from "~/stores/GameStore";
 import { hud } from "~/stores/HudStore";
 import { runtime } from "~/stores/RuntimeStore";
+import { MobileAimButton } from "./MobileAimButton";
 import { MobileFireButton } from "./MobileFireButton";
 import { MobileViewSurface } from "./MobileViewSurface";
 import "./GameHud.scss";
@@ -111,6 +112,7 @@ export const GameHud = observer(() => {
             <GameRadar />
 
             <MobileViewSurface />
+            <MobileAimButton />
             <MobileFireButton />
 
             <section
