@@ -1,0 +1,73 @@
+@use "~/global" as tokens;
+
+.orientation-guard {
+    position: fixed;
+    inset: 0;
+    z-index: tokens.$layer-orientation;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    padding:
+        max(tokens.$space-lg, env(safe-area-inset-top))
+        max(tokens.$space-lg, env(safe-area-inset-right))
+        max(tokens.$space-lg, env(safe-area-inset-bottom))
+        max(tokens.$space-lg, env(safe-area-inset-left));
+    color: tokens.$color-text-primary;
+    background: tokens.$background-overlay-panel;
+    text-align: center;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.orientation-guard__icon {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    margin-bottom: tokens.$space-lg;
+    color: tokens.$color-accent;
+}
+
+.orientation-guard__icon svg:first-child {
+    position: absolute;
+    inset: 14px;
+    width: 68px;
+    height: 68px;
+    transform: rotate(90deg);
+}
+
+.orientation-guard__icon svg:last-child {
+    position: absolute;
+    inset: 0;
+    width: 96px;
+    height: 96px;
+    opacity: 0.72;
+}
+
+.orientation-guard h1 {
+    font-size: clamp(2rem, 9vw, 3.4rem);
+    line-height: tokens.$line-height-tight;
+}
+
+.orientation-guard p {
+    margin-top: tokens.$space-md;
+    color: tokens.$color-text-muted;
+    font-size: tokens.$font-size-body;
+}
+
+.orientation-guard button {
+    min-width: 170px;
+    margin-top: tokens.$space-lg;
+    padding: 13px 20px;
+    border: 0;
+    border-radius: tokens.$radius-pill;
+    color: tokens.$color-background;
+    background: tokens.$color-accent;
+    cursor: pointer;
+    font-weight: tokens.$font-weight-bold;
+}
+
+.orientation-guard button:focus-visible {
+    outline: tokens.$outline-focus;
+    outline-offset: 3px;
+}

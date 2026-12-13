@@ -15,11 +15,11 @@ describe("GameOverlay", () => {
     it("starts the mission from the briefing", () => {
         render(<GameOverlay />);
 
-        expect(screen.getByRole("heading", { name: "Anti-Drone" })).toBeTruthy();
-        fireEvent.click(screen.getByRole("button", { name: "Begin defense" }));
+        expect(screen.getByRole("heading", { name: "Shoot down FPVs" })).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: "Start Game" }));
 
         expect(game.phase).toBe("playing");
-        expect(screen.queryByRole("heading", { name: "Anti-Drone" })).toBeNull();
+        expect(screen.queryByRole("heading", { name: "Shoot down FPVs" })).toBeNull();
     });
 
     it("resumes a paused mission", () => {
@@ -40,7 +40,7 @@ describe("GameOverlay", () => {
         game.finish(true);
         render(<GameOverlay />);
 
-        expect(screen.getByRole("heading", { name: "Position held" })).toBeTruthy();
+        expect(screen.getByRole("heading", { name: "WIN!" })).toBeTruthy();
         expect(screen.getByText("Drones destroyed").nextSibling?.textContent).toBe("1");
         fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 

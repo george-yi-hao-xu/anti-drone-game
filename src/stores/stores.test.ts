@@ -33,14 +33,18 @@ describe("game lifecycle", () => {
     });
 
     it("only pauses and resumes from valid phases", () => {
-        const { game } = createStores();
+        const { game, runtime } = createStores();
 
         game.pause();
         expect(game.phase).toBe("briefing");
 
         game.start();
+        runtime.setAiming(true);
+        runtime.setFireHeld(true);
         game.pause();
         expect(game.phase).toBe("paused");
+        expect(runtime.aiming).toBe(false);
+        expect(runtime.fireHeld).toBe(false);
 
         game.resume();
         expect(game.phase).toBe("playing");
@@ -49,6 +53,8 @@ describe("game lifecycle", () => {
     it("captures a result before entering a terminal phase", () => {
         const { game, hud, runtime } = createStores();
         game.start();
+        runtime.setAiming(true);
+        runtime.setFireHeld(true);
         hud.recordKill();
         hud.recordShot();
         hud.takeDamage(25);
@@ -57,6 +63,8 @@ describe("game lifecycle", () => {
 
         expect(game.phase).toBe("victory");
         expect(runtime.ended).toBe(true);
+        expect(runtime.aiming).toBe(false);
+        expect(runtime.fireHeld).toBe(false);
         expect(game.result).toEqual({
             won: true,
             kills: 1,
@@ -122,6 +130,23 @@ describe("HUD state", () => {
 
         hud.toggleFireMode();
         expect(hud.fireMode).toBe("AUTO");
+    });
+
+    it("queues and clears fire input", () => {
+        const { runtime } = createStores();
+
+        runtime.requestFire();
+        runtime.setFireHeld(true);
+
+        expect(runtime.consumeFireRequest()).toBe(true);
+        expect(runtime.consumeFireRequest()).toBe(false);
+        expect(runtime.fireHeld).toBe(true);
+
+        runtime.requestFire();
+        runtime.clearFireInput();
+
+        expect(runtime.fireHeld).toBe(false);
+        expect(runtime.consumeFireRequest()).toBe(false);
     });
 
     it("smoothly enters and leaves aim mode", () => {

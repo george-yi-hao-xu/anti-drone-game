@@ -6,26 +6,10 @@ import { game } from "~/stores/GameStore";
 import { hud } from "~/stores/HudStore";
 import { runtime } from "~/stores/RuntimeStore";
 import { findHitDrone, getShotDirection } from "./weaponLogic";
-import { playGunfireSound } from "./gunfireAudio";
-import { playReloadSound } from "./reloadAudio";
+import { playGunfireSound } from "./gunfireWebAudio";
+import { requestReload } from "./weaponActions";
 
 const MAX_TRACER_DISTANCE = 180;
-
-function beginReload() {
-    if (
-        game.phase !== "playing" ||
-        hud.reloading ||
-        hud.ammo >= MISSION.magazineSize ||
-        hud.reserve <= 0
-    ) {
-        return;
-    }
-
-    hud.setReloading(true);
-    hud.setMessage("RELOADING");
-    runtime.beginReload();
-    playReloadSound();
-}
 
 function completeReload() {
     hud.completeReload();
@@ -36,13 +20,14 @@ function fire(camera: THREE.Camera) {
     if (
         game.phase !== "playing" ||
         hud.reloading ||
+        // control fire rate
         runtime.elapsed - runtime.lastShot < MISSION.fireInterval
     ) {
         return;
     }
 
     if (!hud.consumeRound()) {
-        beginReload();
+        requestReload();
         return;
     }
 
@@ -77,7 +62,7 @@ function fire(camera: THREE.Camera) {
     }
 
     if (hud.ammo === 0) {
-        beginReload();
+        requestReload();
     }
 }
 
@@ -108,7 +93,7 @@ export const WeaponSystem = () => {
             if (hud.fireMode === "AUTO") {
                 runtime.setFireHeld(true);
             }
-            fire(camera);
+            runtime.requestFire();
         };
 
         const handleMouseUp = (event: MouseEvent) => {
@@ -121,8 +106,14 @@ export const WeaponSystem = () => {
         };
 
         const stopInteractions = () => {
-            runtime.setFireHeld(false);
+            runtime.clearFireInput();
             runtime.setAiming(false);
+        };
+
+        const stopWhenHidden = () => {
+            if (document.hidden) {
+                stopInteractions();
+            }
         };
 
         const preventContextMenu = (event: MouseEvent) => event.preventDefault();
@@ -133,7 +124,7 @@ export const WeaponSystem = () => {
             }
 
             if (event.code === "KeyR") {
-                beginReload();
+                requestReload();
             }
 
             if (event.code === "KeyB" && !event.repeat) {
@@ -148,6 +139,7 @@ export const WeaponSystem = () => {
         document.addEventListener("keydown", handleKeyDown);
         canvas.addEventListener("contextmenu", preventContextMenu);
         window.addEventListener("blur", stopInteractions);
+        document.addEventListener("visibilitychange", stopWhenHidden);
 
         return () => {
             document.removeEventListener("mousedown", handleMouseDown);
@@ -156,6 +148,7 @@ export const WeaponSystem = () => {
             document.removeEventListener("keydown", handleKeyDown);
             canvas.removeEventListener("contextmenu", preventContextMenu);
             window.removeEventListener("blur", stopInteractions);
+            document.removeEventListener("visibilitychange", stopWhenHidden);
         };
     }, [camera, canvas]);
 
@@ -168,7 +161,8 @@ export const WeaponSystem = () => {
             completeReload();
         }
 
-        if (runtime.fireHeld && hud.fireMode === "AUTO") {
+        const fireRequested = runtime.consumeFireRequest();
+        if (fireRequested || (runtime.fireHeld && hud.fireMode === "AUTO")) {
             fire(camera);
         }
     });

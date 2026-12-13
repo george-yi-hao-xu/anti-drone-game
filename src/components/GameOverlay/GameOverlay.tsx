@@ -2,15 +2,18 @@ import { observer } from "mobx-react-lite";
 import { MISSION } from "~/constants";
 import { game } from "~/stores/GameStore";
 import { requestGamePointerLock } from "~/systems/PlayerControls/pointerLock";
+import { prepareGunfireAudio } from "~/systems/WeaponSystem/gunfireWebAudio";
 import { Mouse, MousePointer } from 'lucide-react';
 import "./GameOverlay.scss";
 
 const startMission = () => {
+    prepareGunfireAudio();
     game.start();
     requestGamePointerLock();
 };
 
 const resumeMission = () => {
+    prepareGunfireAudio();
     game.resume();
     requestGamePointerLock();
 };

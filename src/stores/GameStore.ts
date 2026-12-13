@@ -34,6 +34,8 @@ export class GameStore {
 
     pause() {
         if (this.phase === "playing") {
+            this.runtimeStore.clearFireInput();
+            this.runtimeStore.setAiming(false);
             this.phase = "paused";
         }
     }
@@ -49,6 +51,8 @@ export class GameStore {
             return;
         }
 
+        this.runtimeStore.clearFireInput();
+        this.runtimeStore.setAiming(false);
         this.runtimeStore.ended = true;
         this.result = {
             won,

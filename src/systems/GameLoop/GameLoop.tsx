@@ -14,6 +14,7 @@ export const GameLoop = () => {
         const frameDelta = Math.min(delta, MAX_FRAME_DELTA);
         runtime.advance(frameDelta);
         runtime.updateAim(frameDelta);
+        runtime.updateEffects(frameDelta);
         hud.setElapsed(runtime.elapsed);
     });
 

@@ -8,7 +8,7 @@ import { getBreachedDrones, getMissionOutcome } from "./missionLogic";
 
 function finishMission(won: boolean) {
     game.finish(won);
-    runtime.setFireHeld(false);
+    runtime.clearFireInput();
     exitGamePointerLock();
 }
 

@@ -1,0 +1,55 @@
+@use "~/global" as tokens;
+
+.mobile-reload-button {
+    display: none;
+}
+
+@media (max-width: tokens.$breakpoint-compact), (hover: none) and (pointer: coarse) {
+    .mobile-reload-button {
+        position: absolute;
+        bottom: 9px;
+        left: -52px;
+        z-index: 1;
+        display: grid;
+        width: 40px;
+        height: 40px;
+        place-items: center;
+        border: 1px solid #d8dce1;
+        border-radius: tokens.$radius-round;
+        color: #fff;
+        background: #aeb4bc;
+        opacity: 0.9;
+        cursor: pointer;
+        pointer-events: auto;
+        touch-action: manipulation;
+        user-select: none;
+        transform: translateY(-50%);
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-reload-button__label {
+        color: #fff;
+        font-size: 1rem;
+        font-weight: tokens.$font-weight-bold;
+        line-height: 1;
+        pointer-events: none;
+    }
+
+    .mobile-reload-button:active:not(:disabled) {
+        background: #bcc1c8;
+        opacity: 0.96;
+        transform: translateY(-50%) scale(0.94);
+    }
+
+    .mobile-reload-button:focus-visible {
+        outline: tokens.$outline-focus;
+        outline-offset: 3px;
+    }
+
+    .mobile-reload-button:disabled {
+        cursor: default;
+        opacity: 0.42;
+    }
+}

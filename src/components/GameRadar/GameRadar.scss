@@ -135,7 +135,7 @@
     transform: rotate(45deg);
 }
 
-@media (max-width: tokens.$breakpoint-compact) {
+@media (max-width: tokens.$breakpoint-compact), (hover: none) and (pointer: coarse) {
     .game-radar {
         top: tokens.$space-md;
         left: tokens.$space-md;
